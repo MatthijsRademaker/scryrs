@@ -11,15 +11,17 @@ This project has two docs sites and two sets of workflow skills. This epic leave
 ## Decisions
 
 - [docs-folder-is-a-setting](../decisions/docs-folder-is-a-setting.md)
+- [llms-txt-is-the-docs-source](../decisions/llms-txt-is-the-docs-source.md)
 
 ## Open questions
 
-- How does the CLI read a docs site that has no `_nav.json`? The graph and the Rspress publisher both need that file today, and the new site has none.
+- What happens to the Rspress publisher, which needs a `_nav.json` that the new site does not have?
 - Do the architecture diagrams and the roadmap diagram stay?
 - How do routes refer to docs pages, now that the new site has no `/project-docs/` base?
 
 ## Unclear areas
 
+- How pages get a useful description in `llms.txt`: an epic page now shows only its status there.
 - Which scryrs-specific verification steps in the old docs-writing skill have to survive its removal.
 - Whether the project's skill-curation skill and convention still add anything beside the rodeo's own.
 
