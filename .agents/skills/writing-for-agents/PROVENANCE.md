@@ -1,0 +1,3 @@
+# Provenance
+
+Distilled in the rodeo's own words from `mattpocock/skills` at commit `5863806dd4e15c63174bee4e7515a4256792ecfa`: its [writing-for-agents skill](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/productivity/writing-for-agents/SKILL.md) and that skill's [file on skill mechanics](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/productivity/writing-for-agents/SKILL-MECHANICS.md). We keep the six writing levers and the rule for a command-only skill, use the rodeo's words where it has them, and leave out upstream's two loads and its router skills. The links are attribution, not guidance to fetch.

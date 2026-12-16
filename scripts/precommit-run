@@ -41,6 +41,7 @@ if $PRODUCTION; then
 fi
 
 # Standard checks (lint + test)
+(cd "$ROOT" && node .agents/rodeo/rodeo.mjs check)
 "$ROOT/scripts/check"
 "$ROOT/scripts/test"
 

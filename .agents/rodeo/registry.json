@@ -1,0 +1,486 @@
+{
+  "subjects": {
+    "rodeo-consumption": {
+      "purpose": "take the rodeo into a project, keep it current and send improvements back",
+      "achieves": "pinned units updated through one skill, the rodeo's `AGENTS.md` sections in the project, and improvements proposed back to the rodeo"
+    },
+    "project-docs": {
+      "purpose": "a docs site that says how the project is decided and what it is, kept current by its agents",
+      "achieves": "a docs site in the project that publishes its glossary, epics, decisions and brainstorms, and agents that read it through its `llms.txt` one slice at a time"
+    },
+    "task-workflow": {
+      "purpose": "take work from a product idea to an archived change",
+      "achieves": "a vision, a roadmap and epics, and each change shaped, specified, reviewed, built and closed in fresh sessions, with its decisions recorded"
+    },
+    "harness-guardrails": {
+      "purpose": "check the agent's work while it runs and send it back when it falls short",
+      "achieves": "hooks that run the project's guardrail commands at the moment each is listed for"
+    },
+    "orchestration": {
+      "purpose": "run a queue unattended through worker sessions that an orchestrator the maintainer started gives the work to",
+      "achieves": "an orchestrator the maintainer starts that works a queue unattended within a budget and leaves a record to judge afterwards"
+    },
+    "development-toolbox": {
+      "purpose": "general development skills a project picks one by one",
+      "achieves": "skills an agent reaches during ordinary work, each picked on its own"
+    },
+    "reader-guidance": {
+      "purpose": "make an agent's reply give the maintainer, who reads only the chat, every fact they need and lack, and nothing more",
+      "achieves": "replies that lead with the result and what is missing, name things by what they do, and hold only what the maintainer must decide or act on"
+    }
+  },
+  "units": [
+    {
+      "name": "rules-loader",
+      "kind": "extension",
+      "path": "extensions/rules-loader",
+      "subject": "rodeo-consumption",
+      "optIn": true,
+      "description": "Loads the project's rules into pi. Always-on rules join the system prompt on every run, and a path rule is added once per session to the result of the first tool call on a matching file.",
+      "scope": "core",
+      "trigger": "always-on",
+      "adapters": [
+        "pi"
+      ],
+      "slots": [
+        "rules folder"
+      ],
+      "enforcement": [],
+      "hash": "sha256:e22fbf1169e959c1d13729690688c89a58b415e7b9123d925a15f99ff87d553f"
+    },
+    {
+      "name": "guardrails",
+      "kind": "hook",
+      "path": "hooks/guardrails",
+      "subject": "harness-guardrails",
+      "optIn": false,
+      "description": "Runs the project's guardrail commands on every file the agent edits, at the end of its turn and before its git commit, sends it back with the errors on the lines it changed and blocks a commit that makes a counted metric worse.",
+      "scope": "core",
+      "trigger": "enforced",
+      "adapters": [
+        "claude-code"
+      ],
+      "slots": [
+        "guardrails"
+      ],
+      "enforcement": [
+        "scripts/check-guardrails.mjs"
+      ],
+      "hash": "sha256:59642b4f00bbb97de16262aa100981a34c3205cd25178d7c10ddab012cae6bad"
+    },
+    {
+      "name": "docs-reader",
+      "kind": "rule",
+      "path": "rules/docs-reader",
+      "subject": "project-docs",
+      "optIn": false,
+      "description": "Makes an agent read the project's docs site through its llms.txt one slice at a time, and only the pages it needs.",
+      "scope": "core",
+      "trigger": "always-on",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:b5cdcd7192894c79c5ff752330f5dde410c5a3c8da50efa79ec4e899151d6f2c"
+    },
+    {
+      "name": "reply-for-the-reader",
+      "kind": "rule",
+      "path": "rules/reply-for-the-reader",
+      "subject": "reader-guidance",
+      "optIn": false,
+      "description": "Makes a reply to the maintainer give every fact they need and lack from the chat, and nothing more.",
+      "scope": "core",
+      "trigger": "always-on",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:ba41ac1245e94a597310dc3c81d3392dc0960a3f45e3c305abfcdf2788e0cc07"
+    },
+    {
+      "name": "shape-first",
+      "kind": "schema",
+      "path": "schemas/shape-first",
+      "subject": "task-workflow",
+      "optIn": false,
+      "description": "Epic-linked changes from settled decisions — epic → proposal → specs → tasks",
+      "scope": "core",
+      "trigger": "command",
+      "adapters": [
+        "openspec"
+      ],
+      "slots": [
+        "decisions",
+        "epics",
+        "roadmap",
+        "vision"
+      ],
+      "enforcement": [
+        "scripts/check-epic-links.mjs"
+      ],
+      "hash": "sha256:b73fc9a5892ea3086da4b06a70b748e7f5c2860cca3e6da8b5db8d4760447e67"
+    },
+    {
+      "name": "agents-md",
+      "kind": "skill",
+      "path": "skills/agents-md",
+      "subject": "rodeo-consumption",
+      "optIn": true,
+      "description": "Add, merge or update the portable sections of a project's AGENTS.md, or scaffold one, and create the CLAUDE.md that imports it.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:3682313186926621cf4d5f3561b9abfddf3c95ece41de0b0f8d6546e139caf14"
+    },
+    {
+      "name": "build",
+      "kind": "skill",
+      "path": "skills/build",
+      "subject": "task-workflow",
+      "optIn": false,
+      "description": "Implement a specified change. Use when an approved change is ready to build, when continuing a build handoff, or for small understood work that needs no formal change.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [
+        "archive gate",
+        "decisions",
+        "epics",
+        "glossary",
+        "handoffs",
+        "runtime constraints",
+        "smell sightings",
+        "verify command"
+      ],
+      "enforcement": [],
+      "hash": "sha256:91b2551b27e7b0c62296197c8658845ad3db31a4a4d22c7040b0e0c751c5af98"
+    },
+    {
+      "name": "close",
+      "kind": "skill",
+      "path": "skills/close",
+      "subject": "task-workflow",
+      "optIn": false,
+      "description": "Close a built change by reviewing it in a fresh session against its specs and the project's standards, repairing what review finds and archiving it when review is clean.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [
+        "archive gate",
+        "decisions",
+        "epics",
+        "glossary",
+        "handoffs",
+        "roadmap",
+        "runtime constraints",
+        "smell sightings",
+        "verify command"
+      ],
+      "enforcement": [],
+      "hash": "sha256:23dc2d6d57bd7bc6d3af9c10a004d3892c023ab89ebde699d484f8f30113f219"
+    },
+    {
+      "name": "design-vocabulary",
+      "kind": "skill",
+      "path": "skills/design-vocabulary",
+      "subject": "development-toolbox",
+      "optIn": true,
+      "description": "Vocabulary for a module's design. Use whenever code is written or changed, such as designing a module's interface or deciding where a seam goes.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:5381b89c55a49e47ff01fad7e6f37b59d1155efe410afce2b7cab14c905c2cc6"
+    },
+    {
+      "name": "docs-site",
+      "kind": "skill",
+      "path": "skills/docs-site",
+      "subject": "project-docs",
+      "optIn": false,
+      "description": "Opt a project into a docs site, the rspress app in docs/ that publishes its glossary, epics, decisions and brainstorms and builds llms.txt, or write or archive a brainstorm.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:84348031e046c2029736143f3a9964dd8b2f6bb78b25086df5f0ee7f2cde6995"
+    },
+    {
+      "name": "greenfield",
+      "kind": "skill",
+      "path": "skills/greenfield",
+      "subject": "development-toolbox",
+      "optIn": true,
+      "description": "Lay out a new project and scaffold a stack in it.",
+      "scope": "core",
+      "trigger": "command",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:3ec8ced7f3d2b35a3c3b98d49aeaa79949de10621096c81d8862d0ad30f1b234"
+    },
+    {
+      "name": "handoff",
+      "kind": "skill",
+      "path": "skills/handoff",
+      "subject": "task-workflow",
+      "optIn": false,
+      "description": "Write or pick up a handoff. Use when ending a session with work left, resuming work, or asking what's next.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [
+        "handoffs"
+      ],
+      "enforcement": [],
+      "hash": "sha256:8c32a81f36796ccd584af30cf66894a1d72ecb335542f3151483b75c39600224"
+    },
+    {
+      "name": "orchestrate",
+      "kind": "skill",
+      "path": "skills/orchestrate",
+      "subject": "orchestration",
+      "optIn": false,
+      "description": "Set up an orchestrator in a project, which the maintainer starts to work a queue unattended through worker sessions of agreed personas, or change a project's personas.",
+      "scope": "core",
+      "trigger": "command",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:af2a8a2743ea3cb7da3c333cd67f030df9934179230169aae39e3dbe675215e9"
+    },
+    {
+      "name": "propose-candidate",
+      "kind": "skill",
+      "path": "skills/propose-candidate",
+      "subject": "rodeo-consumption",
+      "optIn": true,
+      "description": "Propose an improvement found in this project to the rodeo as a candidate pull request. Use when a project's agent has found a skill, rule or other unit worth sending back to the rodeo and the maintainer wants it proposed.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:88ccee292df25012af76e88efccf34fd62357ae8ec6a5bb6b4061d6b808db069"
+    },
+    {
+      "name": "reproduce-first",
+      "kind": "skill",
+      "path": "skills/reproduce-first",
+      "subject": "development-toolbox",
+      "optIn": true,
+      "description": "Reproduce a bug before any theory or fix. Use when someone describes a bug, or on a failure nobody can explain.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:09dc99218a7ded88018fb6ba623c894d410563e0b1ee42e7d41aaee80b080ba7"
+    },
+    {
+      "name": "responsibility-boundaries",
+      "kind": "skill",
+      "path": "skills/responsibility-boundaries",
+      "subject": "development-toolbox",
+      "optIn": true,
+      "description": "Assess and improve the responsibility boundaries a change touches, namely contracts, invariant ownership, naming, readability, foldering and navigation. Use whenever code is written or changed, with or without OpenSpec.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:b14c4e6dc359564a6f158aa68d94b6038f081c02ab20d88ae5f17770a3490e93"
+    },
+    {
+      "name": "review-spec",
+      "kind": "skill",
+      "path": "skills/review-spec",
+      "subject": "task-workflow",
+      "optIn": false,
+      "description": "Review a specified change's specification in a fresh session before build. Use after specify, or when picking up a review-spec handoff.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [
+        "archive gate",
+        "decisions",
+        "epics",
+        "glossary",
+        "handoffs",
+        "roadmap",
+        "runtime constraints",
+        "vision"
+      ],
+      "enforcement": [],
+      "hash": "sha256:9a51477451a85af8dfe0113ac5fb03afd4602714705decaf8ba8a05833b626c9"
+    },
+    {
+      "name": "shape",
+      "kind": "skill",
+      "path": "skills/shape",
+      "subject": "task-workflow",
+      "optIn": false,
+      "description": "Shape an epic before specifying changes. Use when destination, scope, terminology or design decisions are still open, or a later phase needs a new decision.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [
+        "decisions",
+        "epics",
+        "glossary",
+        "handoffs",
+        "roadmap",
+        "vision"
+      ],
+      "enforcement": [],
+      "hash": "sha256:fbefac02966abf532b5b22ce11d707402665983d783a875bfe842a77f232cf80"
+    },
+    {
+      "name": "specify",
+      "kind": "skill",
+      "path": "skills/specify",
+      "subject": "task-workflow",
+      "optIn": false,
+      "description": "Specify a change of a shaped epic as an OpenSpec proposal, spec deltas and task groups. Use when the decisions the change needs are settled.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [
+        "archive gate",
+        "decisions",
+        "epics",
+        "glossary",
+        "handoffs",
+        "runtime constraints",
+        "verify command"
+      ],
+      "enforcement": [],
+      "hash": "sha256:3116652b0f8280e67abdb8e1de2c5a002e2f017d1c3869fc4011361db3659ddd"
+    },
+    {
+      "name": "test-driven-development",
+      "kind": "skill",
+      "path": "skills/test-driven-development",
+      "subject": "development-toolbox",
+      "optIn": true,
+      "description": "Test-driven development. Use when writing a test, or when building or fixing behaviour test-first.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:dd10be0764a03a01024a8aeaf43e21e38d9d11d228edcc3327f38a646a55c10f"
+    },
+    {
+      "name": "update-ai-rodeo",
+      "kind": "skill",
+      "path": "skills/update-ai-rodeo",
+      "subject": "rodeo-consumption",
+      "optIn": false,
+      "description": "Install rodeo units into a project, update them to a newer release, or set up their verification.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [
+        "verify command"
+      ],
+      "enforcement": [],
+      "hash": "sha256:6d87c14e5b8cadd5dba86900a5cc7f3f472dadfa620a45a557b7b31646e57151"
+    },
+    {
+      "name": "vision",
+      "kind": "skill",
+      "path": "skills/vision",
+      "subject": "task-workflow",
+      "optIn": false,
+      "description": "Start a project, or revise its vision, from a product idea, before shape.",
+      "scope": "core",
+      "trigger": "command",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [
+        "epics",
+        "roadmap",
+        "vision"
+      ],
+      "enforcement": [],
+      "hash": "sha256:4b22db0bde3f415be830c54b49192c4547b5998f27ef49c0ecf5cb37e0f7b366"
+    },
+    {
+      "name": "writing-for-agents",
+      "kind": "skill",
+      "path": "skills/writing-for-agents",
+      "subject": "development-toolbox",
+      "optIn": true,
+      "description": "Write documents an agent reads. Use when creating or editing a skill, or editing an AGENTS.md or CLAUDE.md.",
+      "scope": "core",
+      "trigger": "intent",
+      "adapters": [
+        "pi",
+        "claude-code"
+      ],
+      "slots": [],
+      "enforcement": [],
+      "hash": "sha256:8020b6e9b9a4a90b33aabdce8ac43183623c4cc9f48168d6d3e1036b6c62a42d"
+    }
+  ]
+}

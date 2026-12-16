@@ -1,0 +1,7 @@
+{
+  "base": "origin/main",
+  "edit": [],
+  "stop": [
+    { "command": "scripts/skill-lint" }
+  ]
+}

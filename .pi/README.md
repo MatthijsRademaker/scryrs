@@ -1,12 +1,11 @@
 # Pi Configuration
 
-Project-scoped agent configuration. `.claude/` symlinks into this directory, so Claude Code and Pi share it.
+Project-scoped agent configuration. `.claude/` symlinks its skills, prompts and extensions into this directory, so Claude Code and Pi share them. Rules live in `.agents/rules/`.
 
 | Path | Purpose |
 |---|---|
 | `prompts/` | Command prompt templates |
 | `skills/` | Agent skills (see `skills/CONVENTION.md` for curated skills) |
-| `rules/` | Project-specific guardrails |
 | `extensions/` | Pi extensions |
 | `package.json` | Pi package manifest declaring extensions, skills, and prompts |
 | `settings.json` | Pi configuration entrypoint |

@@ -1,0 +1,19 @@
+{
+  "name": "docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify:mounts": "bun scripts/verify.mjs mounts",
+    "build:site": "rspress build",
+    "verify:output": "bun scripts/verify.mjs output",
+    "build": "bun run verify:mounts && bun run build:site && bun run verify:output",
+    "dev": "rspress dev",
+    "preview": "rspress preview"
+  },
+  "devDependencies": {
+    "@rspress/core": "2.0.13",
+    "@rspress/plugin-llms": "2.0.13",
+    "mdast-util-from-markdown": "2.1.0"
+  }
+}

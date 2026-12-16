@@ -1,0 +1,6 @@
+Provenance
+
+Taken in the rodeo's own words from Dodaios/ste80-humanizer, MIT license, at commit ace4484da2d81dda97861e004c37c0a2e93896d1: the fidelity line, keep the certainty of each claim stated and add no claim, and the shape of an eval case with a one-line grader. Its catalogue of tells, its sentence rules and its checker script stay out.
+
+Source at that commit: https://github.com/Dodaios/ste80-humanizer/tree/ace4484da2d81dda97861e004c37c0a2e93896d1
+The link is attribution, not guidance to fetch.

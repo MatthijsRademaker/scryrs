@@ -1,7 +1,7 @@
 //! Shared timestamp formatting utilities for the scryrs server crate.
 //!
 //! Extracted from `store.rs` and `server.rs` to avoid duplicated
-//! `chrono_now` / `civil_from_days` logic (AGENTS.md Rule 8).
+//! `chrono_now` / `civil_from_days` logic (AGENTS.md Rule 7).
 
 /// Return the current wall-clock time as an RFC 3339 string.
 ///

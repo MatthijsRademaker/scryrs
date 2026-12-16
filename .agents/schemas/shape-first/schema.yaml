@@ -1,0 +1,112 @@
+name: shape-first
+version: 1
+description: Epic-linked changes from settled decisions — epic → proposal → specs → tasks
+metadata:
+  subject: "task-workflow"
+  slots: "decisions, epics, roadmap, vision"
+  enforcement: "scripts/check-epic-links.mjs"
+  minimum-openspec: "1.7.0"
+artifacts:
+  - id: epic
+    generates: epic.md
+    description: The parent epic and active decisions this change implements
+    template: epic.md
+    instruction: |
+      Resolve epics and decisions from the Project contract in AGENTS.md.
+      Stop if a required slot is missing; do not guess a project location.
+      Use exactly one `- **Epic:** [epic ID — title](relative-source.md)` field
+      and one `## Decisions` section with at least one unique
+      `- [decision-slug](relative-source.md)` citation. These are inline,
+      relative links to source Markdown in the epics and decisions slots.
+      Read decision source frontmatter: every open-change citation must be
+      active. Active decisions owned by another epic may be reused; every
+      decision, including superseded history, is indexed exactly once by its
+      owning epic. The epic heading ID, parent-link ID and change ID prefix
+      agree; the parent epic's ordered `## Changes` list includes each open
+      change exactly once as a backticked ID entry. Planned and archived IDs
+      need no open folder. Link labels match source IDs/slugs. URLs, generated
+      routes, reference-style links, prose and fenced examples do not satisfy
+      fields; this is not general Markdown-layout validation. The schema ships
+      the semantic check, `scripts/check-epic-links.mjs`, run from the project
+      root: with no arguments it checks every open change, and
+      `--change <open-change-id>` checks one; both check global source/index
+      consistency, and archived change directories are excluded from
+      active-citation checks. OpenSpec strict
+      validation checks artifact structure, not these semantics. The epic page
+      is the shape map; do not create a map or design in the change. If
+      destination, scope or a necessary decision is unresolved, return to shape.
+    requires: []
+
+  - id: proposal
+    generates: proposal.md
+    description: Why this subset of the epic is needed and what it changes
+    template: proposal.md
+    instruction: |
+      Read epic.md, its epic page and the active decisions it cites.
+      Derive Why, What Changes, Capabilities and Impact from that settled scope.
+      List New Capabilities and Modified Capabilities by stable kebab-case name;
+      each must have a corresponding spec delta. Inspect existing living specs
+      before naming modified capabilities. Mark breaking changes explicitly.
+      Keep the proposal concise. Do not make new design decisions here: stop
+      and return to shape if a required choice is unresolved.
+    requires: [epic]
+
+  - id: specs
+    generates: "specs/**/*.md"
+    description: Requirement deltas and observable WHEN/THEN scenarios
+    template: spec.md
+    instruction: |
+      Create specs/<capability>/spec.md for every capability in the proposal.
+      Use ADDED Requirements for new requirements, MODIFIED Requirements for
+      changed ones, REMOVED Requirements with Reason and Migration, and
+      RENAMED Requirements with FROM and TO. Copy the entire original block
+      when modifying a requirement; partial blocks lose detail during archive.
+      Each ### Requirement: block uses SHALL or MUST, cites its governing
+      active decision slugs in a Decisions: line, and has at least one
+      #### Scenario: with WHEN and THEN. Use exactly four hashes for scenarios.
+      Make outcomes testable at the highest useful existing seam, with as few
+      seams as possible. A requirement states only what holds and can be
+      checked at any later commit and names no change, commit or date; put a
+      criterion that holds only while the change is built in tasks.md. The
+      schema's check fails on such wording in an open change's requirement
+      blocks. Do not invent design: return undecided matters to shape.
+    requires: [proposal]
+
+  - id: tasks
+    generates: tasks.md
+    description: Dependency-ordered end-to-end task groups with blockers and test seams
+    template: tasks.md
+    instruction: |
+      Read epic.md, proposal and all spec deltas. Group tasks into thin end-to-end
+      task groups, each verifiable on its own; one build works through them
+      all. Name each group's blockers and agreed test seams. Prefer existing seams
+      at the highest useful level. Put enabling refactors before dependent
+      behavior. For wide mechanical refactors, expand, migrate, then contract
+      rather than leaving the project broken between task groups.
+      Use numbered ## headings and - [ ] X.Y checkboxes so apply can track them.
+      Write the change's one-off acceptance criteria as checkboxes that each
+      name their command, not as requirements.
+      Include verification and evidence checkpoints. Add no decisions; return
+      unresolved scope or test-boundary choices to shape.
+    requires: [specs]
+
+apply:
+  requires: [epic, tasks]
+  tracks: tasks.md
+  instruction: |
+    Resolve required Project contract slots. Check the epic, active decision
+    sources, specs and working tree for drift before using the build skill.
+    Implement the whole change, working through every task group in
+    dependency order without approval between groups. Test at the agreed seams,
+    run scoped verification, and tick only verified tasks. Keep the spec
+    review's lines in the change folder's `evidence.md` and record evidence
+    after them as one line per task group holding the command, its result and
+    any known gap, with no narrative. Stop for shape
+    on a new decision and obtain authorization before changing a spec.
+    When the maintainer stops the session, write a handoff so a fresh session continues the
+    change. Do not begin close in the implementation session.
+    A project's semantic epic-link gate is
+    separate from OpenSpec strict validation and must pass before archive;
+    neither artifact completeness nor strict validation proves semantic
+    correctness. Follow project runtime guidance for the selected-change
+    invocation.

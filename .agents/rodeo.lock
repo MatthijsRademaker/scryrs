@@ -1,0 +1,117 @@
+{
+  "source": "https://github.com/MatthijsRademaker/theos-ai-rodeo.git",
+  "release": "v0.42.0",
+  "cli": "sha256:391262e018f8d19747c4ef7a724c47d9216d4e74ae196b6640966a7b828aefc3",
+  "units": [
+    {
+      "name": "rules-loader",
+      "kind": "extension",
+      "hash": "sha256:e22fbf1169e959c1d13729690688c89a58b415e7b9123d925a15f99ff87d553f"
+    },
+    {
+      "name": "guardrails",
+      "kind": "hook",
+      "hash": "sha256:59642b4f00bbb97de16262aa100981a34c3205cd25178d7c10ddab012cae6bad"
+    },
+    {
+      "name": "docs-reader",
+      "kind": "rule",
+      "hash": "sha256:b5cdcd7192894c79c5ff752330f5dde410c5a3c8da50efa79ec4e899151d6f2c"
+    },
+    {
+      "name": "reply-for-the-reader",
+      "kind": "rule",
+      "hash": "sha256:ba41ac1245e94a597310dc3c81d3392dc0960a3f45e3c305abfcdf2788e0cc07"
+    },
+    {
+      "name": "shape-first",
+      "kind": "schema",
+      "hash": "sha256:b73fc9a5892ea3086da4b06a70b748e7f5c2860cca3e6da8b5db8d4760447e67"
+    },
+    {
+      "name": "agents-md",
+      "kind": "skill",
+      "hash": "sha256:3682313186926621cf4d5f3561b9abfddf3c95ece41de0b0f8d6546e139caf14"
+    },
+    {
+      "name": "build",
+      "kind": "skill",
+      "hash": "sha256:91b2551b27e7b0c62296197c8658845ad3db31a4a4d22c7040b0e0c751c5af98"
+    },
+    {
+      "name": "close",
+      "kind": "skill",
+      "hash": "sha256:23dc2d6d57bd7bc6d3af9c10a004d3892c023ab89ebde699d484f8f30113f219"
+    },
+    {
+      "name": "design-vocabulary",
+      "kind": "skill",
+      "hash": "sha256:5381b89c55a49e47ff01fad7e6f37b59d1155efe410afce2b7cab14c905c2cc6"
+    },
+    {
+      "name": "docs-site",
+      "kind": "skill",
+      "hash": "sha256:84348031e046c2029736143f3a9964dd8b2f6bb78b25086df5f0ee7f2cde6995"
+    },
+    {
+      "name": "handoff",
+      "kind": "skill",
+      "hash": "sha256:8c32a81f36796ccd584af30cf66894a1d72ecb335542f3151483b75c39600224"
+    },
+    {
+      "name": "orchestrate",
+      "kind": "skill",
+      "hash": "sha256:af2a8a2743ea3cb7da3c333cd67f030df9934179230169aae39e3dbe675215e9"
+    },
+    {
+      "name": "propose-candidate",
+      "kind": "skill",
+      "hash": "sha256:88ccee292df25012af76e88efccf34fd62357ae8ec6a5bb6b4061d6b808db069"
+    },
+    {
+      "name": "reproduce-first",
+      "kind": "skill",
+      "hash": "sha256:09dc99218a7ded88018fb6ba623c894d410563e0b1ee42e7d41aaee80b080ba7"
+    },
+    {
+      "name": "responsibility-boundaries",
+      "kind": "skill",
+      "hash": "sha256:b14c4e6dc359564a6f158aa68d94b6038f081c02ab20d88ae5f17770a3490e93"
+    },
+    {
+      "name": "review-spec",
+      "kind": "skill",
+      "hash": "sha256:9a51477451a85af8dfe0113ac5fb03afd4602714705decaf8ba8a05833b626c9"
+    },
+    {
+      "name": "shape",
+      "kind": "skill",
+      "hash": "sha256:fbefac02966abf532b5b22ce11d707402665983d783a875bfe842a77f232cf80"
+    },
+    {
+      "name": "specify",
+      "kind": "skill",
+      "hash": "sha256:3116652b0f8280e67abdb8e1de2c5a002e2f017d1c3869fc4011361db3659ddd"
+    },
+    {
+      "name": "test-driven-development",
+      "kind": "skill",
+      "hash": "sha256:dd10be0764a03a01024a8aeaf43e21e38d9d11d228edcc3327f38a646a55c10f"
+    },
+    {
+      "name": "update-ai-rodeo",
+      "kind": "skill",
+      "hash": "sha256:6d87c14e5b8cadd5dba86900a5cc7f3f472dadfa620a45a557b7b31646e57151"
+    },
+    {
+      "name": "vision",
+      "kind": "skill",
+      "hash": "sha256:4b22db0bde3f415be830c54b49192c4547b5998f27ef49c0ecf5cb37e0f7b366"
+    },
+    {
+      "name": "writing-for-agents",
+      "kind": "skill",
+      "hash": "sha256:8020b6e9b9a4a90b33aabdce8ac43183623c4cc9f48168d6d3e1036b6c62a42d"
+    }
+  ]
+}

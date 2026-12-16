@@ -811,7 +811,7 @@ fn init_does_not_regress_unknown_command() {
     assert!(String::from_utf8_lossy(&err).contains("unknown command"));
 }
 
-// --- PreToolUse → PostToolUse migration (Rule 7: replace, don't coexist) ---
+// --- PreToolUse → PostToolUse migration (Rule 6: replace, don't coexist) ---
 
 #[test]
 fn init_claude_code_removes_stale_pretooluse_registration() {

@@ -1,0 +1,3 @@
+# Provenance
+
+Distilled in our own words from `mattpocock/skills` at commit `49dd158d1076134a641b33efb035946536778336`: [to-spec](https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/to-spec/SKILL.md), [to-tickets](https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/to-tickets/SKILL.md) and [retro](https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/retro/SKILL.md), combined with OpenSpec 1.3.1 apply/task tracking and evidence-backed verification. We keep agreed seams, green task groups and lessons, not tracker administration or implementation subagents. Provenance links are attribution, not live guidance dependencies.

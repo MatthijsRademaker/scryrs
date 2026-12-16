@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": ["Agent"]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.agents/orchestrate/hooks/run-state.mjs\"" }]
+      },
+      {
+        "matcher": "resume",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.agents/orchestrate/hooks/run-state.mjs\"" }]
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+# Provenance
+
+Distilled in the rodeo's own words from the [deepening reference](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/engineering/codebase-design/DEEPENING.md) of the `codebase-design` skill of `mattpocock/skills` at commit `5863806dd4e15c63174bee4e7515a4256792ecfa`. We keep the four dependency classes and how each sets the tests across the seam, the internal seams that stay out of the interface, and replacing tests instead of layering them. We leave out upstream's names for the seam's parts, its rule that a seam needs two implementations to be real, which the design vocabulary already states, and its notes on what tests assert. The link is attribution, not guidance to fetch.

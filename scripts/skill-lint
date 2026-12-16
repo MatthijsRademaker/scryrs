@@ -18,6 +18,9 @@ PREFIXES='(\.pi|\.devagent|crates|scripts|hooks|tests|openspec|xtask|examples|fu
 fail=0
 
 for skill in .pi/skills/*/SKILL.md; do
+  # Linked skills are installed rodeo units; `rodeo.mjs check` validates those.
+  [ -L "${skill%/SKILL.md}" ] && continue
+
   # --- Check 1: referenced paths exist ---------------------------------------
   lineno=0
   while IFS= read -r line; do

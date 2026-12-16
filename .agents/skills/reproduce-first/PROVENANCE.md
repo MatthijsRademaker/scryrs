@@ -1,0 +1,3 @@
+# Provenance
+
+Distilled in the rodeo's own words from the [diagnosing-bugs skill](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/engineering/diagnosing-bugs/SKILL.md) of `mattpocock/skills` at commit `5863806dd4e15c63174bee4e7515a4256792ecfa`. We keep the failing command before any theory, with its completion criterion, and the steps that follow it. Where upstream shows its hypotheses to the user or asks the user for access, the agent states what it has and continues, or stops when no failing command can be made. We leave out upstream's script that walks a person through a manual loop. The link is attribution, not guidance to fetch.

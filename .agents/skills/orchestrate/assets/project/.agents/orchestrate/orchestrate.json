@@ -1,0 +1,17 @@
+{
+  "workerThreshold": 40,
+  "orchestratorThreshold": 20,
+  "shortWindowPercent": 90,
+  "maxParallelWorkers": 3,
+  "lanesDir": "../<repo>-lanes",
+  "minFreeDiskGb": 20,
+  "reviewBeforeNextRun": false,
+  "contextWindows": {
+    "claude-haiku-5-5": 1000000,
+    "claude-sonnet-5-5": 1000000,
+    "claude-opus-5-5": 1000000,
+    "claude-fable-5-2": 1000000
+  },
+  "orchestratorModel": "claude-sonnet-5-5",
+  "orchestratorEffort": "medium"
+}

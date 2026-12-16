@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "name": "shape",
+      "follows": "Follow the `shape` skill.",
+      "provenBy": "The installed check, `node .agents/rodeo/rodeo.mjs check` from the project root, passes and its output holds \"Epic-link check passed\".",
+      "offers": [{ "persona": "lead-developer", "difficulty": "standard" }]
+    },
+    {
+      "name": "specify",
+      "follows": "Follow the `specify` skill.",
+      "provenBy": "Strict validation, `openspec validate <change> --strict`, and the project's archive gate for the change pass.",
+      "offers": [{ "persona": "lead-developer", "difficulty": "standard" }]
+    },
+    {
+      "name": "review-spec",
+      "follows": "Follow the `review-spec` skill.",
+      "provenBy": "The change's `evidence.md` holds the line that says the change is ready for build, and strict validation, `openspec validate <change> --strict`, and the project's archive gate for the change pass.",
+      "offers": [{ "persona": "business-analyst", "difficulty": "standard" }]
+    },
+    {
+      "name": "build",
+      "follows": "Follow the `build` skill.",
+      "provenBy": "Every task in the change's `tasks.md` is ticked and the project's verify command passes.",
+      "offers": [{ "persona": "developer", "difficulty": "standard" }]
+    },
+    {
+      "name": "close",
+      "follows": "Follow the `close` skill.",
+      "provenBy": "The change is archived and the checks the `close` skill runs after the archive pass.",
+      "offers": [{ "persona": "lead-developer", "difficulty": "standard", "model": "claude-opus-5-5", "effort": "medium" }]
+    }
+  ]
+}

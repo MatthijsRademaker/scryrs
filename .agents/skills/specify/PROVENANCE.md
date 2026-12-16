@@ -1,0 +1,3 @@
+# Provenance
+
+Distilled in our own words from `mattpocock/skills` at commit `49dd158d1076134a641b33efb035946536778336`: [to-spec](https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/to-spec/SKILL.md) and [to-tickets](https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/to-tickets/SKILL.md), combined with OpenSpec 1.3.1's delta syntax, artifact graph and validation. We keep test seams and vertical slicing into changes and task groups, not user-story inventories, triage labels or tracker setup. Provenance links are attribution, not live guidance dependencies.
