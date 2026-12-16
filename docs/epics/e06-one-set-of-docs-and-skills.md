@@ -10,11 +10,10 @@ This project has two docs sites and two sets of workflow skills. This epic leave
 
 ## Decisions
 
-None yet; `shape` records them.
+- [docs-folder-is-a-setting](../decisions/docs-folder-is-a-setting.md)
 
 ## Open questions
 
-- Which docs folder does the CLI use: a fixed one, or one that each project sets?
 - How does the CLI read a docs site that has no `_nav.json`? The graph and the Rspress publisher both need that file today, and the new site has none.
 - Do the architecture diagrams and the roadmap diagram stay?
 - How do routes refer to docs pages, now that the new site has no `/project-docs/` base?
@@ -27,6 +26,7 @@ None yet; `shape` records them.
 ## Out of scope
 
 - Skills that describe scryrs itself, which the rodeo has no counterpart for.
+- Where knowledge that scryrs learned and the maintainer approved is kept, and whether it is committed; e03 settles that.
 - Installed units under `.agents/`, which only `rodeo.mjs` writes.
 
 ## Ordered changes
