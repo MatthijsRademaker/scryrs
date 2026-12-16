@@ -12,6 +12,7 @@ The order in which this project's epics are delivered, towards the [vision](./vi
 
 | Epic | Status | Delivers | Done when |
 |---|---|---|---|
+| [e06 One set of docs and skills](./epics/e06-one-set-of-docs-and-skills.md) | shaping | One docs site and one set of workflow skills for this project, and a CLI that no longer has the old docs folder built in. | `.devagent/` is gone, nothing outside the change archive names it, and the verify command passes. |
 | [e01 Agents use scryrs](./epics/e01-agents-use-scryrs.md) | unshaped | A skill and a nudge that bring agents to scryrs in real sessions, and a way to compare the same tasks with and without it. | Agents consult scryrs in real sessions, the questions it cannot answer are visible, and a first comparison has run. |
 | [e02 A map of the whole code](./epics/e02-map-of-the-code.md) | unshaped | A map built from the code's structure, untouched code included, extended step by step where agents' questions go unanswered. | The milestone's comparison is won. |
 | [e03 Approval with or without the maintainer](./epics/e03-approval.md) | unshaped | Review in the dashboard, or by a connected LLM that approves continuously or in batches. | A proposal is approved by either route, shows its reason and can be reversed in the dashboard. |

@@ -2,6 +2,7 @@
   "base": "origin/main",
   "edit": [],
   "stop": [
-    { "command": "scripts/skill-lint" }
+    { "command": "scripts/skill-lint" },
+    { "command": "node .agents/rodeo/rodeo.mjs check" }
   ]
 }
