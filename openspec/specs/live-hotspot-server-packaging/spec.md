@@ -57,11 +57,11 @@ User-facing docs SHALL describe the workspace-local live bootstrap workflow: run
 
 ### Requirement: Scope is limited to local packaging and examples
 
-This packaging change SHALL cover repository Docker artifacts and documentation only. It SHALL NOT add auth, TLS, hosted deployment, Kubernetes manifests, or automatic image publication.
+The live server packaging SHALL cover repository Docker artifacts and documentation only. It SHALL NOT add auth, TLS, hosted deployment, Kubernetes manifests, or automatic image publication.
 
 #### Scenario: No hosted-deployment features are introduced
 
-- **WHEN** this change is implemented
-- **THEN** the repository gains Docker packaging and examples for local or team-managed deployment
-- **AND** it does not introduce auth, TLS termination, Kubernetes, or hosted release automation as part of this task
+- **WHEN** the live server packaging is inspected
+- **THEN** it provides Docker packaging and examples for local or team-managed deployment
+- **AND** it does not introduce auth, TLS termination, Kubernetes, or hosted release automation
 

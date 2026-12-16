@@ -306,32 +306,24 @@ When remote ingest is configured, the CLI SHALL use server state as the authorit
 
 ### Requirement: New types are additive and do not modify existing schemas
 
-All new types defined by this contract SHALL be additive to `crates/scryrs-types` and SHALL NOT modify the existing `TraceEvent`, `HotspotsReport`, `HotspotEntry`, or any other existing struct. Existing specs (`trace-event-schema`, `trace-hook-contract`, `scryrs-record-endpoint`, `hotspot-report`) SHALL NOT be modified by this change.
+All new types defined by this contract SHALL be additive to `crates/scryrs-types` and SHALL NOT modify the existing `TraceEvent`, `HotspotsReport`, `HotspotEntry`, or any other existing struct.
 
 #### Scenario: TraceEvent is unchanged
 
-- **WHEN** this change is implemented
+- **WHEN** the live hotspot types are defined alongside it
 - **THEN** `TraceEvent` in `scryrs-types/src/lib.rs` retains all existing fields unchanged
 - **AND** `TraceEvent::validate()` accepts the same events as before
 - **AND** existing serde round-trip tests continue to pass
 
 #### Scenario: HotspotsReport is unchanged
 
-- **WHEN** this change is implemented
+- **WHEN** the live hotspot types are defined alongside it
 - **THEN** `HotspotsReport` in `scryrs-types/src/lib.rs` retains `repositoryPath`, `storePath`, and all other fields unchanged
 - **AND** `.scryrs/hotspots.json` artifact semantics are preserved for local-only mode
 
-#### Scenario: No existing spec is modified
+### Requirement: Live hotspot contract is limited to queries and signals
 
-- **WHEN** this change is implemented
-- **THEN** `openspec/specs/trace-event-schema/spec.md` is unchanged
-- **AND** `openspec/specs/trace-hook-contract/spec.md` is unchanged
-- **AND** `openspec/specs/scryrs-record-endpoint/spec.md` is unchanged
-- **AND** `openspec/specs/hotspot-report/spec.md` is unchanged
-
-### Requirement: Scope is limited to contract definition and types
-
-This change SHALL implement only the read-only live hotspot query and signal streaming behavior on top of the existing ingest and accumulator foundations. It SHALL preserve `.scryrs/hotspots.json` as an explicit export/cache path and SHALL NOT use that artifact as the live query source of truth. It SHALL NOT add websocket transport, graph, proposal, route, or runtime retrieval APIs, dashboard mutation behavior, or local/remote merge behavior.
+The live hotspot contract SHALL cover only the read-only live hotspot query and signal streaming behavior on top of the existing ingest and accumulator foundations. It SHALL preserve `.scryrs/hotspots.json` as an explicit export/cache path and SHALL NOT use that artifact as the live query source of truth. It SHALL NOT add websocket transport, graph, proposal, route, or runtime retrieval APIs, dashboard mutation behavior, or local/remote merge behavior.
 
 #### Scenario: Artifact export remains available but separate from live query state
 
@@ -342,14 +334,14 @@ This change SHALL implement only the read-only live hotspot query and signal str
 
 #### Scenario: Existing ingest behavior remains the only write surface
 
-- **WHEN** this change is implemented
-- **THEN** `POST /v1/trace-events/batch` remains the only server write API in scope
+- **WHEN** the live hotspot contract is inspected
+- **THEN** `POST /v1/trace-events/batch` remains the only server write API in the live hotspot contract
 - **AND** any internal signal notification added for SSE does not change the public ingest contract
 
 #### Scenario: No non-hotspot retrieval or mutation APIs are added
 
-- **WHEN** this change is implemented
-- **THEN** no graph, proposal, route, or runtime retrieval API is added
-- **AND** no websocket transport is added
-- **AND** no dashboard mutation behavior is added
+- **WHEN** the live hotspot contract is inspected
+- **THEN** no graph, proposal, route, or runtime retrieval API is part of it
+- **AND** no websocket transport is part of it
+- **AND** no dashboard mutation behavior is part of it
 

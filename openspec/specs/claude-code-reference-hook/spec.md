@@ -15,7 +15,7 @@ The system SHALL provide a reference hook implementation under `hooks/claude-cod
 
 #### Scenario: No consumer config is committed
 
-- **WHEN** the repository is inspected after this change
+- **WHEN** the repository is inspected
 - **THEN** no `.claude/` directory, no Claude Code hook configuration file, and no consumer-side installation artifacts are present in the repository
 
 ### Requirement: Hook intercepts the nine specified Claude Code PreToolUse events

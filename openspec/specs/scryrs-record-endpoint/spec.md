@@ -6,7 +6,7 @@ Defines requirements for the scryrs record endpoint — the JSONL trace-event in
 ## Requirements
 ### Requirement: Record command accepts JSONL trace events from stdin and file
 
-The system SHALL expose `scryrs record --stdin` and `scryrs record --file <PATH>` as the only public ingestion modes for this change. Both modes MUST read newline-delimited JSON using the existing `scryrs-types::TraceEvent` wire contract, use the same ingestion path, and reject invocations that provide both or neither input mode.
+The system SHALL expose `scryrs record --stdin` and `scryrs record --file <PATH>` as the only public ingestion modes. Both modes MUST read newline-delimited JSON using the existing `scryrs-types::TraceEvent` wire contract, use the same ingestion path, and reject invocations that provide both or neither input mode.
 
 #### Scenario: Hook pipes events via stdin
 
@@ -123,7 +123,7 @@ The CLI discovery surfaces SHALL document both the unchanged local default and t
 
 ### Requirement: Record remains ingestion-only
 
-The `record` endpoint SHALL remain limited to validation, transport, local persistence, summary output, and diagnostics. This change MUST NOT add offline retry spooling, background resend, dual-write local-plus-remote persistence, hotspot scoring, promotion logic, graph building, routing, LLM calls, or harness-side HTTP logic.
+The `record` endpoint SHALL remain limited to validation, transport, local persistence, summary output, and diagnostics. It MUST NOT perform offline retry spooling, background resend, dual-write local-plus-remote persistence, hotspot scoring, promotion logic, graph building, routing, LLM calls, or harness-side HTTP logic.
 
 #### Scenario: Remote failure does not enqueue retry or fall back locally
 

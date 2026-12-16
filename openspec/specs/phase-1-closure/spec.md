@@ -19,11 +19,11 @@ All other requirements in this spec remain valid for Phase 1 closure and are not
 ## Requirements
 ### Requirement: Phase 1 closure evidence is published and bounded
 
-The change SHALL publish a Phase 1 closure matrix that maps each roadmap Phase 1 deliverable to its current repository implementation status and any accepted limitation or deferred behavior. The matrix SHALL cover `scryrs record`, local append-only persistence, `scryrs.json`, Claude Code and Pi reference hooks, `scryrs init --agent`, and Docker-backed fail-open verification.
+The repository SHALL hold a Phase 1 closure matrix that maps each roadmap Phase 1 deliverable to its current repository implementation status and any accepted limitation or deferred behavior. The matrix SHALL cover `scryrs record`, local append-only persistence, `scryrs.json`, Claude Code and Pi reference hooks, `scryrs init --agent`, and Docker-backed fail-open verification.
 
 #### Scenario: Closure matrix cites the implemented Phase 1 boundary
 
-- **WHEN** a reviewer reads the closure artifact for this change
+- **WHEN** a reviewer reads the Phase 1 closure artifact
 - **THEN** each roadmap Phase 1 deliverable is marked as implemented, limited, or deferred
 - **AND** each row cites concrete repository paths or artifacts
 - **AND** no Phase 2 deliverable is represented as required for Phase 1 completion
@@ -99,15 +99,3 @@ The implementation SHALL be validated with the repository's existing Docker-back
 - **THEN** the fixture observes a tracing failure diagnostic
 - **AND** the hook handler still returns `undefined`
 - **AND** the original tool-result payload is unchanged
-
-### Requirement: Phase 2 behavior remains out of scope
-
-This change SHALL NOT introduce real hotspot materialization or any later-phase surface. `scryrs hotspots <PATH>` SHALL remain the documented placeholder JSON contract, and `record` SHALL remain ingestion-only.
-
-#### Scenario: Closure work does not add Phase 2 behavior
-
-- **WHEN** the change is implemented
-- **THEN** `scryrs hotspots <PATH>` still emits the existing placeholder JSON envelope
-- **AND** no graph, route, proposal, adapter, runtime retrieval, dashboard, MCP, or LLM behavior is added
-- **AND** `scryrs record` still performs validation, persistence, and diagnostics only
-

@@ -20,7 +20,7 @@ The repository SHALL provide `scripts/verify-production-suite` as the single aut
 - **WHEN** a maintainer runs `scripts/precommit-run --production`
 - **THEN** the wrapper invokes the production suite
 - **AND** the existing default `scripts/precommit-run` behavior remains lighter-weight than the production suite
-- **AND** the production suite is not implied to be the default PR-gate lane in this change
+- **AND** the production suite is not implied to be the default PR-gate lane
 
 ### Requirement: Production verification includes a deterministic core artifact-loop lane through the real binary
 
@@ -105,7 +105,7 @@ The production-hardening docs SHALL update the authoritative operator pages to l
 
 - **WHEN** `scripts/verification/README.md` is read
 - **THEN** it documents each production-suite lane, prerequisites, expected posture, and how to interpret failures
-- **AND** it states that live dashboard verification remains a documented manual smoke path for this change
+- **AND** it states that live dashboard verification remains a documented manual smoke path
 
 #### Scenario: macOS verification is documented honestly
 

@@ -309,36 +309,6 @@ The `init` subcommand SHALL use the same exit code semantics as the rest of the 
 - **WHEN** `scryrs init --agent unknown` is invoked
 - **THEN** the exit code is 2
 
-### Requirement: Scope is limited to scryrs-cli crate and project docs
-
-This change SHALL NOT modify any Rust crate outside `scryrs-cli`. It SHALL NOT modify hook business logic, TraceEvent schema, `scryrs record` behavior, or any existing OpenSpec capability specs for `trace-hook-contract`, `claude-code-reference-hook`, or `pi-reference-hook`.
-
-#### Scenario: No changes to scryrs-types
-
-- **WHEN** this change is implemented
-- **THEN** no files in `crates/scryrs-types/` are modified
-
-#### Scenario: No changes to scryrs-core
-
-- **WHEN** this change is implemented
-- **THEN** no files in `crates/scryrs-core/` are modified
-
-#### Scenario: No changes to hook source files
-
-- **WHEN** this change is implemented
-- **THEN** `hooks/claude-code/scryrs-hook.mjs` is unchanged
-- **AND** `hooks/pi/index.ts` is unchanged
-- **AND** the installer embeds their content as-is without transformation
-
-#### Scenario: No changes to existing capability specs
-
-- **WHEN** this change is implemented
-- **THEN** `openspec/specs/trace-hook-contract/spec.md` is unchanged
-- **AND** `openspec/specs/claude-code-reference-hook/spec.md` is unchanged
-- **AND** `openspec/specs/pi-reference-hook/spec.md` is unchanged
-- **AND** `openspec/specs/cli-clap-migration/spec.md` is unchanged
-- **AND** `openspec/specs/cli-machine-surface/spec.md` is unchanged
-
 ### Requirement: Init supports explicit local and live setup modes
 
 The `init` subcommand SHALL accept `--mode local|live` with `live` as the default. Local mode SHALL preserve the existing local-install flow. Live mode SHALL use deterministic CLI inputs for `ingest_url`, `workspace_id`, and required `docker_network`, with optional `repository_id` and optional `agent_id`. When `repository_id` is omitted, the installer SHALL derive it from Git remote origin using the normalized repository identity contract required by live ingest. When `agent_id` is omitted, the installer SHALL NOT require it and SHALL leave it to runtime autogeneration; `agent_id` is not a required live-mode input. Missing or invalid live-mode configuration (a missing `ingest_url`, `workspace_id`, or `docker_network`, or an underivable `repository_id`) SHALL exit 2 before the installer writes hook files, `.scryrs/` artifacts, or `scryrs.json`.
@@ -404,4 +374,3 @@ In live mode, the installer SHALL install the same harness hook transport, creat
 - **THEN** the exit code is 2
 - **AND** stderr reports the conflicting manifest field with remediation guidance
 - **AND** no partial files are written
-

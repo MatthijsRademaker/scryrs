@@ -191,20 +191,6 @@ The `hooks/pi/README.md` SHALL document: consumer installation steps (copy to `~
 - **AND** the README notes that these assumptions must be verified against the consumer's Pi tool definitions
 - **AND** the `write` → `EditMade` decision is explained with a reference to the schema's lack of a `WriteMade` variant
 
-### Requirement: Scope is limited to hooks/pi/ and companion docs
-
-This change SHALL NOT modify any Rust crate, CLI behavior, wire format, existing OpenSpec capability specs, or any file outside `hooks/pi/`.
-
-#### Scenario: No Rust changes are made
-- **WHEN** this change is implemented
-- **THEN** no files in `crates/` are modified
-
-#### Scenario: No existing specs are modified
-- **WHEN** this change is implemented
-- **THEN** `openspec/specs/trace-event-schema/spec.md` is unchanged
-- **AND** `openspec/specs/scryrs-record-endpoint/spec.md` is unchanged
-- **AND** `openspec/specs/trace-hook-contract/spec.md` is unchanged
-
 ### Requirement: Bash rewrite-tool commands are recorded exactly as observed on tool_result
 
 For Pi `bash` tool results, the reference hook SHALL copy `event.input.command` into `CommandExecuted.payload.command` exactly as observed at the `tool_result` boundary. The hook SHALL NOT normalize, strip rewrite prefixes, split compound commands, or reconstruct original intent.
@@ -228,4 +214,3 @@ The `hooks/pi/README.md` SHALL document that Bash command capture occurs from `t
 - **THEN** it states that scryrs records the `event.input.command` value seen on `tool_result`
 - **AND** it states that rewrite prefixes such as `rtk` are persisted as-is
 - **AND** it does not claim that the current schema preserves original agent intent
-

@@ -166,24 +166,6 @@ The manifest SHALL be repository metadata only. The current `scryrs init` instal
 - **THEN** the installer does not read or depend on the manifest for installation decisions
 - **AND** installation behavior is identical regardless of the manifest's presence
 
-### Requirement: Manifest is limited to repository metadata and does not change code
-
-This change SHALL NOT modify any Rust crate, CLI behavior, hook source file, or existing OpenSpec capability spec. The manifest SHALL be a new artifact only.
-
-#### Scenario: No code changes
-
-- **WHEN** this change is implemented
-- **THEN** no files in `crates/` are modified
-- **AND** no files in `hooks/` are modified
-- **AND** no existing `openspec/specs/` files are modified
-
-#### Scenario: Existing specs are unchanged
-
-- **WHEN** this change is implemented
-- **THEN** `openspec/specs/init-installer/spec.md` is unchanged
-- **AND** `openspec/specs/trace-hook-contract/spec.md` is unchanged
-- **AND** `openspec/specs/scryrs-record-endpoint/spec.md` is unchanged
-
 ### Requirement: Manifest may declare remote ingest defaults
 
 The manifest SHALL allow an optional top-level `remote` object for CLI live-config defaults. When present, the object SHALL use fields `ingest_url`, `workspace_id`, `docker_network`, and MAY also include the optional override fields `repository_id`, `agent_id`, and `timeout_ms`. The `docker_network` field names the external Docker network the live server joins and is the committed source of truth for that name. The `remote` object is configuration only; it does not register a direct HTTP tool surface and does not change the manifest's hook-interface scope.
@@ -262,4 +244,3 @@ Live transport resolution SHALL NOT require `repository_id` or `agent_id` to be 
 - **WHEN** live config is resolved
 - **THEN** resolution fails with deterministic remediation guidance naming `repository_id`
 - **AND** it does not silently substitute an empty or placeholder value
-

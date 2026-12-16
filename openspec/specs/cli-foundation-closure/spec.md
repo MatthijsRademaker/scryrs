@@ -34,7 +34,7 @@ The native Rust binary target `scryrs` SHALL exist at `crates/scryrs-cli` and SH
 
 ### Requirement: Single placeholder command operates correctly
 
-The `scryrs hotspots <PATH>` command SHALL emit a deterministic versioned JSON envelope and exit 0. All behavioral scenarios are defined in the prior change spec at `openspec/changes/task-9b98b3fd-93f6-4b08-b4b5-cb30e5f9d486/specs/cli-v0-contract/spec.md`.
+The `scryrs hotspots <PATH>` command SHALL emit a deterministic versioned JSON envelope and exit 0.
 
 #### Scenario: Placeholder command emits JSON and exits 0
 - **GIVEN** the CLI library at `crates/scryrs-cli/src/lib.rs`
@@ -51,7 +51,7 @@ The `scryrs hotspots <PATH>` command SHALL emit a deterministic versioned JSON e
 
 ### Requirement: Unsupported invocations fail loudly
 
-All unsupported invocations SHALL produce a non-zero exit code with a descriptive error message on stderr. Full behavioral scenarios are defined in the prior change spec at `openspec/changes/task-9b98b3fd-93f6-4b08-b4b5-cb30e5f9d486/specs/cli-v0-contract/spec.md`.
+All unsupported invocations SHALL produce a non-zero exit code with a descriptive error message on stderr.
 
 #### Scenario: Unknown command exits 2
 - **GIVEN** any command name not matching `hotspots`, `--help`, `-h`, `--version`, or `-V`
@@ -76,7 +76,7 @@ All unsupported invocations SHALL produce a non-zero exit code with a descriptiv
 
 ### Requirement: Help, version, and bare invocation behave correctly
 
-Global flags and bare invocation SHALL produce appropriate output and exit 0. Full behavioral scenarios are defined in the prior change spec at `openspec/changes/task-9b98b3fd-93f6-4b08-b4b5-cb30e5f9d486/specs/cli-v0-contract/spec.md`.
+Global flags and bare invocation SHALL produce appropriate output and exit 0.
 
 #### Scenario: Help flag exits 0
 - **WHEN** `--help` or `-h` is passed
@@ -111,20 +111,3 @@ No backend wiring, hotspot engine execution, indexing, LLM calls, or hidden fall
 - **WHEN** the default features are enabled
 - **THEN** all backend crate dependencies (`scryrs-core`, `scryrs-graph`, `scryrs-curator`, `scryrs-llm`, etc.) are declared as `optional = true`
 - **AND** the stub path above is satisfied without any backend crate being invoked
-
-### Requirement: Closure record is traceable to prior implementation
-
-The OpenSpec artifacts for this task SHALL cite the prior change (task-9b98b3fd) as the implementation vehicle and SHALL cross-reference its evidence.
-
-#### Scenario: Proposal cites prior change
-- **GIVEN** `openspec/changes/task-93754ce0-28cf-4a1b-b755-909aa7018c19/proposal.md`
-- **WHEN** a reader reviews the closure record
-- **THEN** the proposal cites `task-9b98b3fd-93f6-4b08-b4b5-cb30e5f9d486` as the implementation change
-- **AND** the proposal cites specific code, test, and doc files as evidence
-
-#### Scenario: Residual drift is tracked separately
-- **GIVEN** the closure record
-- **WHEN** a reader reviews outstanding work items
-- **THEN** the stale `cargo run -p scryrs-cli -- components` examples in `.devagent/docs/docs/architecture.mdx` are acknowledged
-- **AND** the record states these are not absorbed into this task
-

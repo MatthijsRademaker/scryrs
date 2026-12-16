@@ -177,28 +177,6 @@ The `.devagent/docs/docs/roadmap.mdx` "Current Starting Point" section SHALL be 
 - **WHEN** a reader compares the roadmap and the new hook contract document
 - **THEN** both agree that `scryrs record` exists and is the ingestion endpoint for trace events
 
-### Requirement: Scope is limited to documentation and roadmap correction
-
-This change SHALL NOT expand beyond project documentation and the roadmap.mdx fix. It SHALL NOT modify any Rust crate, CLI behavior, wire format, or existing OpenSpec capability specs for `scryrs-record-endpoint` or `trace-event-schema`.
-
-#### Scenario: No code changes are made
-
-- **WHEN** this change is implemented
-- **THEN** no Rust source files in `crates/` are modified
-- **AND** no new Rust crates are added
-
-#### Scenario: No checked-in manifest is created
-
-- **WHEN** this change is implemented
-- **THEN** no `scryrs.json` file is created at the repository root or elsewhere
-- **AND** no `hooks/` directory is created
-
-#### Scenario: No existing specs are modified
-
-- **WHEN** this change is implemented
-- **THEN** the `openspec/specs/scryrs-record-endpoint/spec.md` file is unchanged
-- **AND** the `openspec/specs/trace-event-schema/spec.md` file is unchanged
-
 ### Requirement: Rewrite-tool compatibility policy defines observed-command semantics
 
 The canonical hook contract SHALL state that `CommandExecuted.payload.command` records the command string observed by the hook at capture time. The contract SHALL explicitly state that scryrs does not invoke rewrite tools, does not normalize or canonicalize commands in hooks, and does not reconstruct original agent intent from rewritten Bash input.
@@ -261,4 +239,3 @@ When hook-triggered remote transport is active, the CLI-owned hook path SHALL re
 - **THEN** the command exits 0 with empty stdout
 - **AND** a warning is recorded under `.scryrs/hooks/<harness>-warnings.log` rooted at the event base path
 - **AND** no direct hook-side HTTP retry or local SQLite fallback occurs
-

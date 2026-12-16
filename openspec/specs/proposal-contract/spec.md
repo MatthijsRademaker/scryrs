@@ -113,22 +113,15 @@ Proposal artifacts SHALL be stored as individual JSON files under `.scryrs/propo
 - **WHEN** a reviewer or tool inspects the repository's published docs, memory truth, `.scryrs/graph.json`, or `.scryrs/routes.json`
 - **THEN** none of those source-of-truth artifacts have been mutated merely by the proposal file's existence
 
-### Requirement: Scope is limited to contract and inbox definition
+### Requirement: Proposal inbox files are not accepted knowledge
 
-This change SHALL define only the proposal contract foundation and inbox layout. It SHALL NOT introduce proposal-generation commands, review decision artifacts, auto-merge behavior, dashboard review UI, or automatic proposal consumption by graph build or route generation. Existing CLI behavior SHALL remain unchanged.
-
-#### Scenario: Proposal commands remain unavailable
-
-- **WHEN** this change is implemented
-- **THEN** `propose` is not registered as a CLI command
-- **AND** `suggest-docs` is not registered as a CLI command
+Proposal documents SHALL carry no acceptance state, and graph build and route generation SHALL NOT consume proposal inbox files.
 
 #### Scenario: Proposal documents carry no acceptance lifecycle fields
 
-- **GIVEN** a proposal document produced by this change
+- **GIVEN** a proposal document
 - **WHEN** a consumer inspects the serialized JSON
 - **THEN** it does not rely on status, reviewer, acceptance, or rejection fields to be valid
-- **AND** review decision mechanics remain a follow-up concern
 
 #### Scenario: Graph build and route generation do not consume proposal inbox files
 
