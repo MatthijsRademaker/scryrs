@@ -35,7 +35,7 @@
 
 ## 6. Go public & verify (post-merge operational)
 
-- [ ] 6.1 Push a `v*` tag; confirm the Release has both binaries + `.sha256` and ghcr has `:<version>` and `:latest`
-- [ ] 6.2 Flip repository visibility to public
-- [ ] 6.3 Set the `scryrs-server` ghcr package visibility to public
-- [ ] 6.4 Verify anonymously: `curl|sh` install on macOS arm64 and Linux x86_64, and `docker pull ghcr.io/matthijsrademaker/scryrs-server:latest` with no `docker login`
+- [x] 6.1 Push a `v*` tag; confirm the Release has both binaries + `.sha256` and ghcr has `:<version>` and `:latest` **Verified 2026-12-16 on v0.3.2; image tags are `v0.3.2` and `latest`.**
+- [x] 6.2 Flip repository visibility to public **Verified 2026-12-16: the repository is public.**
+- [x] 6.3 Set the `scryrs-server` ghcr package visibility to public **Verified 2026-12-16: anonymous access to the image works.**
+- [ ] 6.4 Verify anonymously: `curl|sh` install on macOS arm64 and Linux x86_64, and `docker pull ghcr.io/matthijsrademaker/scryrs-server:latest` with no `docker login` **2026-12-16, v0.3.2: the installer works on macOS arm64 and Ubuntu 24.04 and fails on Debian 12 and Ubuntu 22.04 (needs glibc 2.39). The release now builds on Ubuntu 22.04; the next release has to prove it.**
