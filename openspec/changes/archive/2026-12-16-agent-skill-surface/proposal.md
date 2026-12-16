@@ -1,3 +1,7 @@
+## Dropped
+
+Dropped by the maintainer on 2026-12-16 before any task started. Epic e01 (`docs/epics/e01-agents-use-scryrs.md`) replaces it and may reuse this text.
+
 ## Why
 
 scryrs's product loop is `Observe → Detect → Promote → Route` (`vision.md`). The first three arrows are built. The fourth has no consumer.

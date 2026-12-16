@@ -16,7 +16,7 @@
 ## 3. Correct Pi field mapping
 
 - [x] 3.1 Apply the key names observed in 1.1 to `ast_grep_search` and `lsp_navigation` in `pi.rs`.
-- [ ] 3.2 Verify against a live Pi session that `SearchRun.query` and `SymbolInspected.name` carry real values.
+- [x] 3.2 Verify against a live Pi session that `SearchRun.query` and `SymbolInspected.name` carry real values. **Verified 2026-12-16 for SearchRun from grep and find in a real Pi session. SymbolInspected no longer applies: lsp_navigation is not mapped.**
 - [x] 3.3 Update the `pi-reference-hook` mapping table to the observed keys and remove the mandated `"unknown"` fallback wording.
 
 ## 4. Subject normalization
@@ -36,7 +36,7 @@
 - [x] 5.3 ~~Keep `lsp_navigation` failure → `FailedLookup` behavior intact.~~ **Obsolete: `lsp_navigation` is dropped entirely per the 1.1 finding and the scope decision. `FailedLookup` is now sourced from failed reads on both harnesses.**
 - [x] 5.4 Confirm `FileOpened` can no longer carry `Outcome::Failure`, and that nothing downstream depended on that combination.
 - [x] 5.5 Re-check `memory_patch` reachability against the real store. **3 entries eligible (ratio ≥ 0.5, score ≥ 4) — the failure-ratio trigger stays reachable, so no re-gating is needed.**
-- [ ] 5.6 Confirm `debugging_playbook` (`FailedLookup >= 2`) fires on real evidence. **BLOCKED on today's store, by design — see A5. The reclassification is forward-only: the migration normalizes subjects, not event types, so the 13 historical failures stay filed as `FileOpened`+`Failure`. The gate will fire as new events accumulate. Needs either newly-recorded evidence or a follow-up retro-classification migration.**
+- [x] 5.6 Confirm `debugging_playbook` (`FailedLookup >= 2`) fires on real evidence. **BLOCKED on today's store, by design — see A5. The reclassification is forward-only: the migration normalizes subjects, not event types, so the 13 historical failures stay filed as `FileOpened`+`Failure`. The gate will fire as new events accumulate. Needs either newly-recorded evidence or a follow-up retro-classification migration.** **Verified 2026-12-16: two failed reads in a real Claude Code session produced a debugging_playbook proposal.**
 
 ## 6. Claude Code PostToolUse migration
 
@@ -63,5 +63,5 @@
 - [x] 8.3 Re-run `scryrs hotspots .` against the dogfooded store and confirm normalization collapsed the split subjects. **Confirmed — see 4.7.**
 - [x] 8.4 Confirm every proposal kind's reachability against the real store. **Measured on the migrated store: `skill` 13 eligible, `memory_patch` 3 eligible, `debugging_playbook` 0. See design A5.**
 - [x] 8.5 `scripts/verify-trace-capture` passes on both harnesses. **All three lanes pass (Claude Code, Pi, Init hooks). Four fixtures asserted the old contract and were updated: `ast_grep_search` key, `lsp_navigation` removal, failed-read→`FailedLookup`, and the `PreToolUse`→dual post-tool registration.**
-- [ ] 8.6 Manual cross-harness check: one real Claude Code session and one real Pi session produce events with normalized subjects, real query/symbol values, and correct outcomes.
+- [x] 8.6 Manual cross-harness check: one real Claude Code session and one real Pi session produce events with normalized subjects, real query/symbol values, and correct outcomes. **Verified 2026-12-16 with release v0.3.2 in a throwaway repository: one real Claude Code session and one real Pi session.**
 - [x] 8.7 Update `.devagent/docs/docs/trace-hook-contract.md` and `hotspots.md` to match the shipped behavior. **Dual post-tool registration, non-interference restraint, corrected Pi tool set, plus the new `external_file` subject kind, path normalization, and failed-lookup grouping in `hotspots.md`.**

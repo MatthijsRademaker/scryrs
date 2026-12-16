@@ -30,6 +30,6 @@
 ## 5. Verification
 
 - [x] 5.4 Frontend lane verified green: `vue-tsc` typecheck, `vitest` (16 tests incl. new live/replay + ordering), and the production `vite build` all pass. NOTE: the full `scripts/precommit-run` Docker suite is Rust-only and unrelated to this frontend change — the dashboard E2E tests assert the `/api/signals` proxy/cursor at the API layer, not the rendered markup, so the table→feed change cannot affect them.
-- [ ] 5.1 Manually verify in a live environment: connect (replay fades calmly) → live signal ignites once → feed settles to stillness *(requires a running scryrs-server emitting live signals + a browser; logic is unit-tested but visual confirmation is pending)*
-- [ ] 5.2 Visually verify high-delta vs. low-delta signals animate with visibly different magnitude *(pending live + browser pass)*
-- [ ] 5.3 Visually verify reduced-motion mode collapses the arrival to a fade *(pending browser pass with OS reduced-motion enabled)*
+- [ ] 5.1 Manually verify in a live environment: connect (replay fades calmly) → live signal ignites once → feed settles to stillness *(requires a running scryrs-server emitting live signals + a browser; logic is unit-tested but visual confirmation is pending)* **Not done; skipped by the maintainer on 2026-12-16.**
+- [ ] 5.2 Visually verify high-delta vs. low-delta signals animate with visibly different magnitude *(pending live + browser pass)* **Not done; skipped by the maintainer on 2026-12-16.**
+- [ ] 5.3 Visually verify reduced-motion mode collapses the arrival to a fade *(pending browser pass with OS reduced-motion enabled)* **Not done; skipped by the maintainer on 2026-12-16.**

@@ -5,7 +5,7 @@ TBD - created by archiving change task-206a6986-5940-4824-a202-c7c759da4548. Upd
 ## Requirements
 ### Requirement: Live dashboard mode is explicit and CLI-activated
 
-The dashboard SHALL enter live mode only when `scryrs dashboard` is started with both `--server-url <URL>` and `--repository-id <ID>`. When both flags are absent, the dashboard SHALL continue to run in its existing local mode. Supplying only one of the two live flags SHALL fail startup with a clear configuration error. Live mode SHALL remain read-only and SHALL NOT merge server data with local `.scryrs` artifacts.
+The dashboard SHALL enter live mode only when `scryrs dashboard` is started with both `--server-url <URL>` and `--repository-id <ID>`. When both flags are absent, the dashboard SHALL continue to run in its existing local mode. Supplying only one of the two live flags SHALL fail startup with a clear configuration error. Live mode SHALL write nothing except authenticated proposal reviews and SHALL NOT merge server data with local `.scryrs` artifacts.
 
 #### Scenario: Full live configuration activates live mode
 
@@ -40,7 +40,7 @@ The dashboard SHALL enter live mode only when `scryrs dashboard` is started with
 
 ### Requirement: Live mode stays behind the dashboard's same-origin API surface
 
-In live mode, the browser SHALL continue to use same-origin `/api/*` endpoints served by the dashboard backend. The backend SHALL expose live-aware `/api/meta`, `/api/hotspots`, and `/api/signals` endpoints. `GET /api/hotspots` SHALL proxy `GET /v1/repositories/{repository_id}/hotspots?window=cumulative` to the configured live server and normalize the response into a shape compatible with the current hotspot UI while preserving the live `cursor`. The dashboard SHALL add no mutation behavior.
+In live mode, the browser SHALL continue to use same-origin `/api/*` endpoints served by the dashboard backend. The backend SHALL expose live-aware `/api/meta`, `/api/hotspots`, and `/api/signals` endpoints. `GET /api/hotspots` SHALL proxy `GET /v1/repositories/{repository_id}/hotspots?window=cumulative` to the configured live server and normalize the response into a shape compatible with the current hotspot UI while preserving the live `cursor`. Proposal review SHALL be the dashboard's only write.
 
 #### Scenario: /api/hotspots proxies the live rankings endpoint
 
@@ -70,12 +70,12 @@ In live mode, the browser SHALL continue to use same-origin `/api/*` endpoints s
 - **THEN** the dashboard responds with `200 OK`
 - **AND** the response body contains an empty entries list rather than an upstream-unavailable error
 
-#### Scenario: Local-only endpoints are unavailable in live mode
+#### Scenario: Live sessions, events, routes and proposals use server data
 
 - **GIVEN** the dashboard is running in live mode
-- **WHEN** `GET /api/sessions` or `GET /api/events` is called
-- **THEN** the dashboard responds with `404 Not Found`
-- **AND** the error body explains that the endpoint is unavailable in live mode
+- **WHEN** `GET /api/sessions`, `GET /api/events`, `GET /api/routes/explain` or `GET /api/proposals` is called
+- **THEN** the dashboard proxies the request to the configured live server
+- **AND** local `.scryrs` files are not read
 
 ### Requirement: Live signal streaming replays history and appends new signals without buffering
 
@@ -128,14 +128,14 @@ The frontend SHALL manage signal stream reconnect behavior explicitly rather tha
 
 ### Requirement: Live dashboard navigation and views are mode-aware
 
-In live mode, the dashboard SHALL render live hotspot rankings and a Signals timeline without implying local artifact files as the data source. The Signals view SHALL display `HotspotSignal` items with id, subject, kind, score, threshold or delta, and timestamp using the existing dashboard frontend stack and shadcn-vue primitives. Sessions and Events SHALL be hidden from live navigation, and direct navigation to those routes SHALL show an explanatory unavailable view instead of a blank or broken page. Footer and About copy SHALL reflect the active mode.
+In live mode, the dashboard SHALL render live hotspot rankings and a Signals timeline without implying local artifact files as the data source. The Signals view SHALL display `HotspotSignal` items with id, subject, kind, score, threshold or delta, and timestamp using the existing dashboard frontend stack and shadcn-vue primitives. Sessions, Events, Routes and Proposals SHALL render server-backed data. Proposals SHALL appear only when live proposal reads are available, and proposal review controls only when write authorization is configured. Routes SHALL show an actionable missing-publication state when no manifest is published. Footer and About copy SHALL reflect the active mode.
 
 #### Scenario: Signals navigation is available only in live mode
 
 - **GIVEN** `/api/meta` returns `mode: "live"`
 - **WHEN** the dashboard shell renders navigation
 - **THEN** a Signals navigation entry is visible
-- **AND** Sessions and Events navigation entries are hidden
+- **AND** Hotspots, Sessions, Events, Routes and About entries are visible
 
 #### Scenario: Signals timeline renders replayed and live hotspot signals
 
@@ -151,18 +151,33 @@ In live mode, the dashboard SHALL render live hotspot rankings and a Signals tim
 - **THEN** the view does not describe `.scryrs/hotspots.json` as the source
 - **AND** subjects are shown as received from the server by default
 
-#### Scenario: Direct navigation to local-only routes stays readable
-
-- **GIVEN** the dashboard is in live mode
-- **WHEN** the user navigates directly to `/sessions` or `/events`
-- **THEN** the page shows a clear read-only unavailable message
-- **AND** the app does not render a blank page or an unhandled error state
-
 #### Scenario: Connection state is visible in the Signals UI
 
 - **GIVEN** the Signals view is active
 - **WHEN** the stream transitions between connecting, connected, disconnected or reconnecting, and error
 - **THEN** the UI shows the current connection state clearly
+
+#### Scenario: Live route direct navigation is readable
+
+- **GIVEN** the dashboard is in live mode
+- **WHEN** the user navigates to `/routes`
+- **THEN** the route view renders search or explicit publication/error state
+- **AND** it does not render an unconditional unavailable card
+
+#### Scenario: Live navigation includes Proposals when configured
+
+- **GIVEN** `/api/meta` reports live mode
+- **AND** live proposal reads are available
+- **WHEN** navigation renders
+- **THEN** a Proposals entry is visible
+
+#### Scenario: Live proposal review respects authorization
+
+- **GIVEN** the user opens a pending live proposal
+- **AND** review-write authorization is unavailable
+- **WHEN** the detail view renders
+- **THEN** review controls are hidden or disabled with an explicit explanation
+- **AND** no review request is sent
 
 ### Requirement: Local dashboard behavior remains intact and the live workflow is documented
 
@@ -185,4 +200,3 @@ The live dashboard change SHALL preserve existing local dashboard behavior and l
 - **WHEN** the verification documentation is reviewed
 - **THEN** it includes a live dashboard smoke path that starts the server and dashboard in live mode
 - **AND** it verifies live rankings fetch plus signal replay/resume behavior
-

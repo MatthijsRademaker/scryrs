@@ -5,7 +5,20 @@ TBD - created by archiving change task-0e9b7d87-f856-4ad5-ad37-05030621da93. Upd
 ## Requirements
 ### Requirement: Dashboard backend exposes a route explain endpoint
 
-The dashboard backend SHALL expose `GET /api/routes/explain?query=<text>` as a read-only, deterministic endpoint. The endpoint SHALL be available only in local mode and SHALL delegate route-hint matching to `scryrs_runtime::explain_hints` over `.scryrs/routes.json`.
+The dashboard backend SHALL expose `GET /api/routes/explain?query=<text>` as a read-only deterministic endpoint. In local mode it SHALL use `.scryrs/routes.json`; in live mode it SHALL proxy the configured repository's latest published route manifest through the live server. Both modes SHALL return the same `RouteHintDocument` contract and deterministic `scryrs_runtime::explain_hints` results.
+
+#### Scenario: Local query uses local manifest
+
+- **GIVEN** the dashboard is running in local mode with a valid `.scryrs/routes.json`
+- **WHEN** route explain is requested
+- **THEN** the response is generated from the local manifest
+
+#### Scenario: Live query uses published manifest
+
+- **GIVEN** the dashboard is running in live mode for repository `repo-a`
+- **WHEN** route explain is requested
+- **THEN** the dashboard proxies the request to the live server
+- **AND** it does not inspect local route artifacts
 
 #### Scenario: Successful query returns RouteHintDocument
 
@@ -38,13 +51,6 @@ The dashboard backend SHALL expose `GET /api/routes/explain?query=<text>` as a r
 - **WHEN** `GET /api/routes/explain?query=zzz_nonexistent` is called where no route entry matches
 - **THEN** the response status is 200
 - **AND** the response body is a valid `RouteHintDocument` with an empty `hints` array
-
-#### Scenario: Live mode returns 404 unavailable
-
-- **GIVEN** the dashboard is running in live mode
-- **WHEN** `GET /api/routes/explain?query=auth` is called
-- **THEN** the response status is 404
-- **AND** the error body states route explain is unavailable in live mode
 
 ### Requirement: Route explain endpoint fails fast for missing or malformed artifacts
 
@@ -126,32 +132,40 @@ The Route view SHALL display distinct, actionable messages when `.scryrs/routes.
 - **THEN** an error message is displayed indicating the artifact is malformed or from an incompatible version
 - **AND** the message instructs the user to run `scryrs route <PATH>` to regenerate
 
-### Requirement: Route view shows unavailable card in live mode
+### Requirement: Route view works in local and live mode
 
-The Route view SHALL display an explicit "Unavailable in live mode" card when the dashboard is running in live mode, following the existing Sessions/Events pattern.
+The Route view SHALL render a functional search interface in both local and live modes. When live mode has no published manifest or the upstream route service fails, it SHALL render an actionable error state rather than an unconditional unavailable card.
 
-#### Scenario: Live mode shows unavailable card
+#### Scenario: Live route view is usable
 
 - **GIVEN** the dashboard is running in live mode
-- **WHEN** the user navigates to `/routes`
-- **THEN** an "Unavailable in live mode" card is displayed
-- **AND** the card describes that route explain requires local `.scryrs` artifacts
+- **AND** a route manifest is published for its repository
+- **WHEN** the user opens `/routes`
+- **THEN** the search input is available
+- **AND** submitting a query requests live route hints
 
-### Requirement: Route navigation is local-mode only
+#### Scenario: Live route view explains missing publication
 
-The Route navigation entry SHALL appear in local-mode navigation and SHALL NOT appear in live-mode navigation. The entry SHALL be present even when `.scryrs/routes.json` does not exist.
+- **GIVEN** the dashboard is running in live mode
+- **AND** no route manifest is published
+- **WHEN** the user searches
+- **THEN** the view explains that a manifest must be published
 
-#### Scenario: Route nav entry appears in local mode
+### Requirement: Route navigation appears in local and live mode
+
+The Route navigation entry SHALL appear in both local and live navigation. The data source SHALL be selected by dashboard mode: local `.scryrs/routes.json` in local mode and the repository's published manifest through the live server in live mode.
+
+#### Scenario: Route nav appears in local mode
 
 - **GIVEN** the dashboard is in local mode
-- **WHEN** the navigation sidebar renders
+- **WHEN** navigation renders
 - **THEN** a Route entry is visible
 
-#### Scenario: Route nav entry does not appear in live mode
+#### Scenario: Route nav appears in live mode
 
 - **GIVEN** the dashboard is in live mode
-- **WHEN** the navigation sidebar renders
-- **THEN** no Route entry is visible
+- **WHEN** navigation renders
+- **THEN** a Route entry is visible
 
 #### Scenario: Route nav entry appears when artifact is missing
 
@@ -232,7 +246,7 @@ The dashboard frontend SHALL have Vitest-based tests covering the route hints st
 - **GIVEN** `navigationForMode("local")` is called
 - **THEN** the returned nav items include a Route entry
 - **GIVEN** `navigationForMode("live")` is called
-- **THEN** the returned nav items do not include a Route entry
+- **THEN** the returned nav items include a Route entry
 
 ### Requirement: Backend reuses scryrs-runtime without duplicating explain logic
 
@@ -264,4 +278,3 @@ The `GET /api/routes/explain` endpoint SHALL produce byte-identical output for i
 - **GIVEN** the same `.scryrs/routes.json` artifact
 - **WHEN** `GET /api/routes/explain?query=auth` is called twice
 - **THEN** both responses are byte-identical
-

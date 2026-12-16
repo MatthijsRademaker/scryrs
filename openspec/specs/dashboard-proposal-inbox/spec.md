@@ -5,7 +5,7 @@ TBD - created by archiving change task-c02ccc65-168e-421d-8912-f4e1dba0fee8. Upd
 ## Requirements
 ### Requirement: Dashboard read-only proposal list endpoint reuses shared inventory semantics
 
-The dashboard backend SHALL expose `GET /api/proposals` as a local-only endpoint that returns a JSON array of proposal list rows. Each row SHALL include `proposalId`, `title`, `targetType`, `createdAt`, and `state` (one of `"pending"`, `"accepted"`, or `"rejected"`). Rows SHALL be sorted by `proposalId` ascending, matching the deterministic sort order of `scryrs proposals list`. The endpoint SHALL load proposals from `.scryrs/proposals/`, accepted decisions from `.scryrs/accepted/`, and rejected decisions from `.scryrs/rejected/` using shared functions from `scryrs-curator::proposals::inventory`.
+The dashboard backend SHALL expose `GET /api/proposals` in local and live modes. It returns a JSON array of proposal list rows. Each row SHALL include `proposalId`, `title`, `targetType`, `createdAt`, and `state` (one of `"pending"`, `"accepted"`, or `"rejected"`). Rows SHALL be sorted by `proposalId` ascending, matching the deterministic sort order of `scryrs proposals list`. In live mode it SHALL proxy the repository-scoped server inventory with the same row contract and ordering. In local mode it SHALL load proposals from `.scryrs/proposals/`, accepted decisions from `.scryrs/accepted/`, and rejected decisions from `.scryrs/rejected/` using shared functions from `scryrs-curator::proposals::inventory`.
 
 #### Scenario: List returns deterministic rows sorted by proposalId
 
@@ -42,12 +42,12 @@ The dashboard backend SHALL expose `GET /api/proposals` as a local-only endpoint
 - **THEN** the response status is `502`
 - **AND** the response body is a JSON object with `error` containing a message about conflicting terminal state for proposal ID `abc123`
 
-#### Scenario: List returns JSON 404 in live mode
+#### Scenario: Live list proxies server inventory
 
-- **GIVEN** the dashboard is running in live mode (`mode: "live"`)
+- **GIVEN** the dashboard is in live mode for repository `repo-a`
 - **WHEN** a caller requests `GET /api/proposals`
-- **THEN** the response status is `404`
-- **AND** the response body is a JSON object with `error` containing a message that proposals are unavailable in live mode
+- **THEN** the dashboard requests live inventory for `repo-a`
+- **AND** it does not read local proposal directories
 
 ### Requirement: Dashboard proposal detail endpoint returns full document with review metadata
 
@@ -87,20 +87,19 @@ The dashboard backend SHALL expose `GET /api/proposals/:proposalId` as a local-o
 - **THEN** the response status is `404`
 - **AND** the response body is a JSON object with `error` indicating the proposal was not found
 
-#### Scenario: Detail returns JSON 404 in live mode
+#### Scenario: Live detail returns proposal content
 
-- **GIVEN** the dashboard is running in live mode
-- **WHEN** a caller requests `GET /api/proposals/any-id`
-- **THEN** the response status is `404`
-- **AND** the response body is a JSON object with `error` containing a message that proposal detail is unavailable in live mode
+- **GIVEN** a published proposal exists for the live repository
+- **WHEN** `GET /api/proposals/:proposalId` is called
+- **THEN** the response includes proposal content, evidence, schema, and review metadata when present
 
 ### Requirement: Dashboard proposal review write endpoints reuse CLI review semantics
 
-The dashboard backend SHALL expose local-only `POST /api/proposals/:proposalId/accept` and `POST /api/proposals/:proposalId/reject` endpoints that write `ProposalReviewDecision` artifacts through the same shared review-decision build/write path used by `scryrs proposals accept|reject`.
+The dashboard backend SHALL expose `POST /api/proposals/:proposalId/accept` and `POST /api/proposals/:proposalId/reject` endpoints. In local mode they SHALL write `ProposalReviewDecision` artifacts through the same shared review-decision build/write path used by `scryrs proposals accept|reject`.
 
 Both endpoints SHALL require explicit non-empty `reviewer`, `rationale`, and `decidedAt` fields. `decidedAt` SHALL be validated as RFC3339 and SHALL NOT be derived implicitly by the backend. The accept endpoint MAY accept optional reviewed Markdown content only for Markdown-backed target types (`docs_note`, `adr`, `skill`, `debugging_playbook`). For structured target types (`memory_patch`, `semantic_graph_grouping`), edited content input SHALL be rejected and no review artifact SHALL be written.
 
-Successful first-time writes and byte-identical same-outcome reruns SHALL return `200`. Missing/empty metadata, invalid RFC3339 timestamps, and unsupported edited-content input SHALL return `400`. Opposite-outcome attempts and same-outcome reruns that would change serialized artifact bytes SHALL return `409`. Filesystem, serialization, or malformed-artifact failures SHALL return `502`. In live mode, both review write endpoints SHALL return `404`.
+Successful first-time writes and byte-identical same-outcome reruns SHALL return `200`. Missing/empty metadata, invalid RFC3339 timestamps, and unsupported edited-content input SHALL return `400`. Opposite-outcome attempts and same-outcome reruns that would change serialized artifact bytes SHALL return `409`. Filesystem, serialization, or malformed-artifact failures SHALL return `502`. In live mode both endpoints SHALL proxy the authenticated server review API, and SHALL return `403` when no write authorization is configured.
 
 #### Scenario: Accept writes an accepted review decision and leaves the proposal inbox unchanged
 
@@ -163,12 +162,19 @@ Successful first-time writes and byte-identical same-outcome reruns SHALL return
 - **THEN** the response status is `200`
 - **AND** `.scryrs/accepted/abc123.json` remains byte-identical
 
-#### Scenario: Review write endpoints are unavailable in live mode
+#### Scenario: Live accept proxies explicit review metadata
 
-- **GIVEN** the dashboard is running in live mode
-- **WHEN** a caller posts to `POST /api/proposals/abc123/accept` or `POST /api/proposals/abc123/reject`
-- **THEN** the response status is `404`
-- **AND** the response body contains a JSON `error` message indicating proposal review is unavailable in live mode
+- **GIVEN** a pending live proposal and authorized reviewer
+- **WHEN** the dashboard receives an accept request with valid metadata
+- **THEN** it proxies the request to the live server
+- **AND** returns the server's review result
+
+#### Scenario: Live review conflict is preserved
+
+- **GIVEN** the live server reports a conflicting terminal decision
+- **WHEN** the dashboard receives the response
+- **THEN** it returns conflict to the browser
+- **AND** does not claim the review succeeded
 
 ### Requirement: Proposal inventory logic is shared between CLI and dashboard
 
@@ -198,7 +204,7 @@ The proposal inventory loading and validation functions (`load_proposals`, `load
 
 ### Requirement: Frontend Proposals list view shows states and handles errors
 
-The dashboard frontend SHALL provide a Proposals list view at `/proposals` that displays proposal rows with proposalId (truncated), title, targetType, createdAt, and a state badge (Pending / Accepted / Rejected). The view SHALL use a destructive Alert to surface API errors, an EmptyState when no proposals exist, and a routeUnavailableMessage in live mode.
+The dashboard frontend SHALL provide a Proposals list view at `/proposals` that displays proposal rows with proposalId (truncated), title, targetType, createdAt, and a state badge (Pending / Accepted / Rejected). The view SHALL use a destructive Alert to surface API errors, an EmptyState when no proposals exist, and a routeUnavailableMessage in live mode when live proposal reads are unavailable.
 
 #### Scenario: Proposals list renders rows with state badges
 
@@ -219,6 +225,7 @@ The dashboard frontend SHALL provide a Proposals list view at `/proposals` that 
 #### Scenario: Proposals list shows unavailable message in live mode
 
 - **GIVEN** the dashboard is in live mode
+- **AND** live proposal reads are unavailable
 - **WHEN** the user navigates to `/proposals`
 - **THEN** an unavailable message is displayed via `routeUnavailableMessage("proposals", "live")`
 - **AND** no API call is made
@@ -231,11 +238,11 @@ The dashboard frontend SHALL provide a Proposals list view at `/proposals` that 
 
 ### Requirement: Frontend Proposal detail view renders content, evidence, and review controls
 
-The dashboard frontend SHALL provide a Proposal detail view at `/proposals/:proposalId` that displays proposal rationale, proposedContent (variant-aware rendering), evidence links (structured list), and optional review decision metadata. For pending proposals in local mode, the detail view SHALL also render explicit accept/reject review controls.
+The dashboard frontend SHALL provide a Proposal detail view at `/proposals/:proposalId` that displays proposal rationale, proposedContent (variant-aware rendering), evidence links (structured list), and optional review decision metadata. For pending proposals, the detail view SHALL also render explicit accept/reject review controls when review writes are available.
 
 The review controls SHALL require explicit non-empty reviewer, rationale, and decidedAt inputs before submission and SHALL NOT silently populate those values. For Markdown-backed target types (`docs_note`, `adr`, `skill`, `debugging_playbook`), the accept flow SHALL offer an optional reviewed Markdown textarea initialized from the proposal's current `proposedContent`. Structured target types SHALL NOT expose edited-content input.
 
-Successful reviews SHALL refresh the proposal detail and list state so the proposal transitions to its terminal accepted/rejected state with review metadata visible. Validation failures, conflicts, and backend failures SHALL be surfaced clearly in the UI. Accepted/rejected proposals and live-mode proposal views SHALL NOT expose active review controls or make write API calls.
+Successful reviews SHALL refresh the proposal detail and list state so the proposal transitions to its terminal accepted/rejected state with review metadata visible. Validation failures, conflicts, and backend failures SHALL be surfaced clearly in the UI. Accepted/rejected proposals, and live-mode proposal views without write authorization, SHALL NOT expose active review controls or make write API calls.
 
 #### Scenario: Detail renders rationale and markdown proposed content
 
@@ -296,14 +303,15 @@ Successful reviews SHALL refresh the proposal detail and list state so the propo
 #### Scenario: Detail shows unavailable message in live mode
 
 - **GIVEN** the dashboard is in live mode
+- **AND** live proposal reads are unavailable
 - **WHEN** the user navigates to any `/proposals/:proposalId`
 - **THEN** an unavailable message is displayed via `routeUnavailableMessage`
 - **AND** no review-write controls are rendered
 - **AND** no API call is made
 
-### Requirement: Proposals navigation is local-only
+### Requirement: Proposals navigation follows read availability
 
-The Proposals navigation entry SHALL be registered in `LOCAL_NAV` in `crates/scryrs-dashboard/frontend/src/shared/lib/dashboard-mode.ts`. It SHALL NOT appear in `LIVE_NAV`. The `routeUnavailableMessage` function SHALL return explicit unavailable messages for route names `"proposals"` and `"proposal-detail"` in live mode.
+The Proposals navigation entry SHALL appear in local mode, and in live mode when live proposal reads are available. Otherwise `routeUnavailableMessage` SHALL return an explicit message for route names `"proposals"` and `"proposal-detail"`.
 
 #### Scenario: Proposals appears in local navigation
 
@@ -312,17 +320,12 @@ The Proposals navigation entry SHALL be registered in `LOCAL_NAV` in `crates/scr
 - **THEN** a "Proposals" navigation entry is visible
 - **AND** it links to `/proposals`
 
-#### Scenario: Proposals is absent from live navigation
+#### Scenario: Proposals is absent when live reads are unavailable
 
 - **GIVEN** the dashboard is in live mode
+- **AND** live proposal reads are unavailable
 - **WHEN** the sidebar navigation is rendered
 - **THEN** no "Proposals" navigation entry is visible
-
-#### Scenario: Live-mode navigation to proposals shows unavailable message
-
-- **GIVEN** the dashboard is in live mode
-- **WHEN** the user navigates to `/proposals` or `/proposals/:proposalId`
-- **THEN** a message is displayed indicating proposals are not available in live mode
 
 ### Requirement: Proposal views preserve the review-first write boundary
 
@@ -343,4 +346,3 @@ No dashboard proposal code path SHALL create, modify, or delete `.scryrs/proposa
 - **WHEN** a caller successfully rejects the proposal through the dashboard
 - **THEN** `.scryrs/rejected/abc123.json` may be created or confirmed idempotent
 - **AND** `.scryrs/proposals/abc123.json`, `.devagent/docs/`, `.scryrs/graph.json`, and `.scryrs/routes.json` are unchanged
-

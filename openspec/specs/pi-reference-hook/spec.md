@@ -32,69 +32,115 @@ The hook SHALL subscribe exclusively to the Pi `tool_result` event. The hook SHA
 - **THEN** the original tool `content`, `details`, `isError`, stdout, stderr, and exit status are preserved unmodified
 - **AND** the agent observes exactly the same tool output as if the hook were not installed
 
-### Requirement: Hook filters to the six named Pi tools
+### Requirement: Hook filters to the mapped Pi tools
 
-The hook SHALL forward trace events only for Pi tool names `read`, `bash`, `ast_grep_search`, `lsp_navigation`, `edit`, and `write`. Calls to any other tool SHALL be silently ignored by the hook.
+The hook SHALL forward trace events only for the Pi core tools `read`, `bash`, `edit`, `write`, `grep`, and `find`, plus the `pi-lens` extension tool `ast_grep_search`. Calls to any other tool SHALL be silently ignored.
 
-#### Scenario: Named tool is forwarded
-- **WHEN** an agent calls `read`, `bash`, `ast_grep_search`, `lsp_navigation`, `edit`, or `write`
+Pi's core tool set is the closed union `read | bash | edit | write | grep | find | ls`. `ls` SHALL NOT be mapped: its `path` input is optional and a directory listing is not a subject in any canonical event family.
+
+`lsp_navigation` SHALL NOT be mapped. It is a `pi-lens` extension tool and an operation dispatcher with no single key input field, so there is no honest subject to record for it.
+
+#### Scenario: Mapped tool is forwarded
+
+- **WHEN** an agent calls `read`, `bash`, `edit`, `write`, `grep`, `find`, or `ast_grep_search`
 - **THEN** the hook constructs a TraceEvent and forwards it to `scryrs record`
 
-#### Scenario: Unnamed tool is ignored
-- **WHEN** an agent calls a tool not in the filter set (e.g., `grep`, `web_search`, a custom tool)
-- **THEN** the hook handler returns without constructing a TraceEvent or invoking scryrs
+#### Scenario: ls is ignored
+
+- **WHEN** an agent calls `ls`
+- **THEN** no trace event is emitted and the hook exits 0
+
+#### Scenario: lsp_navigation is ignored
+
+- **WHEN** an agent calls `lsp_navigation` with any `operation`
+- **THEN** no trace event is emitted and the hook exits 0
+
+#### Scenario: Unmapped tool is ignored
+
+- **WHEN** an agent calls a tool outside the mapped set
+- **THEN** the hook returns without constructing a TraceEvent or invoking scryrs
 
 ### Requirement: Tool events map to canonical TraceEvent families
 
-The hook SHALL map each supported Pi tool to the correct `TraceEventType` and payload shape as defined in `scryrs-types`:
+The hook SHALL map each mapped Pi tool to the correct `TraceEventType` and payload shape as defined in `scryrs-types`. Key input field names SHALL be those observed in real Pi payloads and SHALL be frozen by a golden fixture per tool. A missing key input field SHALL drop the event with a diagnostic per the `trace-hook-contract` extraction requirement; it SHALL NOT default to `"unknown"`.
 
-| Pi tool name | TraceEvent type | Payload type | Key field extraction |
-|---|---|---|---|
-| `read` | `FileOpened` | `FileOpenedPayload` | `path` ← `event.input.path` |
-| `bash` | `CommandExecuted` | `CommandExecutedPayload` | `command` ← `event.input.command` |
-| `ast_grep_search` | `SearchRun` | `SearchRunPayload` | `query` ← `event.input?.query` (defensive) |
-| `edit` | `EditMade` | `EditMadePayload` | `target` ← `event.input.path` |
-| `write` | `EditMade` | `EditMadePayload` | `target` ← `event.input.path` |
-| `lsp_navigation` (success) | `SymbolInspected` | `SymbolInspectedPayload` | `name` ← `event.input?.symbol` (defensive) |
-| `lsp_navigation` (failure) | `FailedLookup` | `FailedLookupPayload` | `subject` ← `event.input?.symbol` (defensive) |
+A `read` failure (`event.isError` is true) means the agent addressed a path that does not exist and SHALL map to `FailedLookup`.
 
-#### Scenario: read maps to FileOpened
-- **WHEN** an agent calls the `read` tool with a file path
-- **THEN** the hook emits a `FileOpened` TraceEvent with `payload.path` set to the file path
-- **AND** `tool_name` is set to `"read"`
+| Pi tool | Origin | TraceEvent type | Payload type | Key field |
+|---|---|---|---|---|
+| `read` (success) | core | `FileOpened` | `FileOpenedPayload` | `path` ← `input.path` |
+| `read` (failure) | core | `FailedLookup` | `FailedLookupPayload` | `subject` ← `input.path` |
+| `bash` | core | `CommandExecuted` | `CommandExecutedPayload` | `command` ← `input.command` |
+| `edit` | core | `EditMade` | `EditMadePayload` | `target` ← `input.path` |
+| `write` | core | `EditMade` | `EditMadePayload` | `target` ← `input.path` |
+| `grep` | core | `SearchRun` | `SearchRunPayload` | `query` ← `input.pattern` |
+| `find` | core | `SearchRun` | `SearchRunPayload` | `query` ← `input.pattern` |
+| `ast_grep_search` | `pi-lens` | `SearchRun` | `SearchRunPayload` | `query` ← `input.pattern` |
 
-#### Scenario: bash maps to CommandExecuted
-- **WHEN** an agent calls the `bash` tool with a shell command
-- **THEN** the hook emits a `CommandExecuted` TraceEvent with `payload.command` set to the command string
-- **AND** `tool_name` is set to `"bash"`
+#### Scenario: Successful read maps to FileOpened with a normalized subject
 
-#### Scenario: ast_grep_search maps to SearchRun
-- **WHEN** an agent calls the `ast_grep_search` tool with a search query
-- **THEN** the hook emits a `SearchRun` TraceEvent with `payload.query` set to the extracted query
-- **AND** `tool_name` is set to `"ast_grep_search"`
-- **AND** if the query field is missing, `payload.query` defaults to `"unknown"` and a warning is logged
+- **WHEN** an agent calls `read` and it succeeds
+- **THEN** the hook emits a `FileOpened` TraceEvent with `payload.path` in canonical repository-relative form
+- **AND** `tool_name` is `"read"` and the outcome is `Success`
 
-#### Scenario: edit maps to EditMade
-- **WHEN** an agent calls the `edit` tool with a file path
-- **THEN** the hook emits an `EditMade` TraceEvent with `payload.target` set to the file path
-- **AND** `tool_name` is set to `"edit"`
+#### Scenario: Failed read maps to FailedLookup
 
-#### Scenario: write maps to EditMade
-- **WHEN** an agent calls the `write` tool with a file path
-- **THEN** the hook emits an `EditMade` TraceEvent with `payload.target` set to the file path
-- **AND** `tool_name` is set to `"write"`
+- **WHEN** an agent calls `read` for a path that does not exist and `event.isError` is true
+- **THEN** the hook emits a `FailedLookup` TraceEvent with `payload.subject` set to the attempted path
+- **AND** it does NOT emit a `FileOpened` event with a failure outcome
 
-#### Scenario: lsp_navigation success maps to SymbolInspected
-- **WHEN** an agent calls `lsp_navigation` and it succeeds (`event.isError` is false)
-- **THEN** the hook emits a `SymbolInspected` TraceEvent with `payload.name` set to the navigation target
-- **AND** the outcome is `Success`
-- **AND** `tool_name` is set to `"lsp_navigation"`
+#### Scenario: FileOpened never carries a failure outcome
 
-#### Scenario: lsp_navigation failure maps to FailedLookup
-- **WHEN** an agent calls `lsp_navigation` and it fails (`event.isError` is true)
-- **THEN** the hook emits a `FailedLookup` TraceEvent with `payload.subject` set to the navigation target
-- **AND** the outcome is `Failure` with a reason derived from the error context
-- **AND** `tool_name` is set to `"lsp_navigation"`
+- **WHEN** any Pi tool event is translated
+- **THEN** no emitted `FileOpened` event carries `Outcome::Failure`
+
+#### Scenario: A file's successful and failed reads share one grouping key
+
+- **GIVEN** a successful `read` of a file addressed absolutely
+- **AND** a failed `read` of the same file addressed relatively
+- **WHEN** both are translated
+- **THEN** both carry the same `subject` and the same `subject_kind`
+- **AND** hotspot scoring groups them into a single entry whose `counts.eventType` includes both `FileOpened` and `FailedLookup`
+
+#### Scenario: grep and find produce SearchRun from pattern
+
+- **WHEN** an agent calls `grep` or `find` with a search pattern
+- **THEN** the hook emits a `SearchRun` TraceEvent whose `payload.query` is the value of `input.pattern`
+- **AND** `tool_name` is `"grep"` or `"find"` respectively
+
+#### Scenario: ast_grep_search reads pattern, not query
+
+- **WHEN** an agent calls `ast_grep_search`
+- **THEN** the hook emits a `SearchRun` TraceEvent whose `payload.query` is the value of `input.pattern`
+- **AND** a payload carrying only a `query` key is treated as a missing key field
+
+#### Scenario: No SearchRun subject is ever a placeholder
+
+- **WHEN** any mapped search tool is translated
+- **THEN** `payload.query` is the actual pattern the agent supplied and is never `"unknown"`
+
+#### Scenario: Missing key field drops the event instead of recording a placeholder
+
+- **WHEN** a mapped Pi tool event arrives whose key input field is absent
+- **THEN** no event is persisted and the contract violation is recorded in the warning log
+- **AND** the hook exits 0 without modifying the agent-visible tool result
+
+#### Scenario: A Pi-side field rename fails a test
+
+- **GIVEN** a golden fixture captured from a real Pi payload for each mapped tool
+- **WHEN** a mapped tool's key input field name changes
+- **THEN** the fixture test fails rather than the adapter degrading to a dropped or placeholder subject
+
+#### Scenario: edit and write map to EditMade with normalized targets
+
+- **WHEN** an agent calls `edit` or `write`
+- **THEN** the hook emits an `EditMade` TraceEvent with `payload.target` in canonical repository-relative form
+
+#### Scenario: bash maps to CommandExecuted and is not path-normalized
+
+- **WHEN** an agent calls `bash` and Bash capture is enabled
+- **THEN** the hook emits a `CommandExecuted` TraceEvent with `payload.command` set to the command string verbatim
+- **AND** the command string is not path-normalized
 
 ### Requirement: Every TraceEvent carries the canonical envelope fields
 
@@ -177,17 +223,17 @@ The hook SHALL generate a unique session-scoped identifier on extension load and
 
 ### Requirement: Companion README documents install steps and mapping decisions
 
-The `hooks/pi/README.md` SHALL document: consumer installation steps (copy to `~/.pi/agent/extensions/` or `.pi/extensions/`), the full tool-to-TraceEvent mapping table, the `write` → `EditMade` mapping rationale, the `lsp_navigation` conditional success/failure mapping, the assumed input field names for `ast_grep_search` and `lsp_navigation`, the fail-open guarantee, the deferred `SessionEnd` status, and that scryrs must be on PATH.
+The `hooks/pi/README.md` SHALL document: consumer installation steps (copy to `~/.pi/agent/extensions/` or `.pi/extensions/`), the full tool-to-TraceEvent mapping table, the `write` → `EditMade` mapping rationale, the input field name of each mapped search tool, the fail-open guarantee, the deferred `SessionEnd` status, and that scryrs must be on PATH.
 
 #### Scenario: Consumer can install from README
 - **WHEN** a Pi user reads `hooks/pi/README.md`
 - **THEN** they know where to copy the hook source
 - **AND** they know what each Pi tool maps to in the trace output
-- **AND** they know to verify `ast_grep_search` and `lsp_navigation` input fields against their Pi version
+- **AND** they know to verify the search tools' input fields against their Pi version
 
 #### Scenario: Undocumented assumptions are surfaced
 - **WHEN** a consumer reads the README
-- **THEN** the assumed input field names for `ast_grep_search` (`query`) and `lsp_navigation` (`symbol`) are explicitly listed
+- **THEN** the input field name of the search tools (`pattern`) is explicitly listed
 - **AND** the README notes that these assumptions must be verified against the consumer's Pi tool definitions
 - **AND** the `write` → `EditMade` decision is explained with a reference to the schema's lack of a `WriteMade` variant
 

@@ -27,6 +27,6 @@
 ## 5. Verification and documentation
 
 - [x] 5.1 Add end-to-end coverage publishing a manifest, querying live hints, and verifying deterministic output.
-- [ ] 5.2 Publish a manifest for an existing swarm repository and verify `scryrs.localhost/routes`.
-- [ ] 5.3 Run Rust, frontend, and Docker-backed verification lanes.
-- [ ] 5.4 Document manifest publication lifecycle, staleness, schema compatibility, and authentication.
+- [ ] 5.2 Publish a manifest for an existing swarm repository and verify `scryrs.localhost/routes`. **Not done; skipped by the maintainer on 2026-12-16.**
+- [x] 5.3 Run Rust, frontend, and Docker-backed verification lanes. **Verified 2026-12-16: scripts/check and scripts/test pass.**
+- [ ] 5.4 Document manifest publication lifecycle, staleness, schema compatibility, and authentication. **Not done; skipped by the maintainer on 2026-12-16.**

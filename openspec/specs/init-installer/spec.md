@@ -156,29 +156,29 @@ The installer SHALL preserve existing managed files deterministically. For file-
 
 ### Requirement: Claude Code installs via create-or-merge of .claude/settings.json
 
-The Claude Code installer SHALL create-or-merge `.claude/settings.json` with a native `PreToolUse` command hook invoking `scryrs hook claude-code`. It SHALL preserve unrelated top-level keys, SHALL be idempotent across re-runs (the hook SHALL NOT be duplicated), and SHALL refuse to overwrite a non-object `settings.json`. The installer SHALL NOT write a `.mjs` file.
+The Claude Code installer SHALL create-or-merge `.claude/settings.json` with native `PostToolUse` and `PostToolUseFailure` command hooks invoking `scryrs hook claude-code`. It SHALL preserve unrelated top-level keys, SHALL be idempotent across re-runs (the hook SHALL NOT be duplicated), and SHALL refuse to overwrite a non-object `settings.json`. The installer SHALL NOT write a `.mjs` file.
 
 #### Scenario: settings.json is created when absent
 
 - **GIVEN** `.claude/settings.json` does not exist
 - **WHEN** `scryrs init --agent claude-code` is invoked
 - **THEN** `.claude/settings.json` is created
-- **AND** it contains a `hooks.PreToolUse` array with a single entry invoking `scryrs hook claude-code`
+- **AND** it contains `hooks.PostToolUse` and `hooks.PostToolUseFailure` arrays, each with a single entry invoking `scryrs hook claude-code`
 - **AND** the exit code is 0
 
 #### Scenario: settings.json merge preserves unrelated keys
 
 - **GIVEN** `.claude/settings.json` already exists with top-level keys unrelated to hooks
 - **WHEN** `scryrs init --agent claude-code` is invoked
-- **THEN** the installer inserts the `PreToolUse` hook entry
+- **THEN** the installer inserts both post-tool hook entries
 - **AND** the unrelated top-level keys are preserved unchanged
 - **AND** the exit code is 0
 
 #### Scenario: settings.json re-run is idempotent
 
-- **GIVEN** a prior `scryrs init --agent claude-code` has written the PreToolUse hook
+- **GIVEN** a prior `scryrs init --agent claude-code` has written the post-tool hooks
 - **WHEN** `scryrs init --agent claude-code` is invoked again
-- **THEN** the hook command appears exactly once in the PreToolUse array
+- **THEN** the hook command appears exactly once under each post-tool event
 - **AND** the exit code is 0
 
 #### Scenario: non-object settings.json is refused
