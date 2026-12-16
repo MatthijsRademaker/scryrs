@@ -1,9 +1,6 @@
 ---
 description: investigate a bug and identify likely affected areas without full root cause analysis
 agent: plan
-swarm: true
-agent_types:
-  - swarm-worker
 ---
 
 Investigate the bug described below and produce a grounded triage analysis.

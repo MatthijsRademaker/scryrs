@@ -15,7 +15,7 @@ metadata:
 
 You are ceiling of two-layer staleness defense (`scripts/skill-lint` is always-on floor; see `.pi/skills/CONVENTION.md`). This pass is for frontier-tier model: re-verify claims that lighter models consume as ground truth. Precision beats speed.
 
-**Scope:** only skills whose frontmatter has `metadata.curated: true`. Generic tool skills (`tdd`, `github-cli`, `mcp-builder`, …) are untouched.
+**Scope:** only skills whose frontmatter has `metadata.curated: true`. Generic tool skills (`tdd`, `mcp-builder`, …) are untouched.
 
 **Output contract:** ordinary working-tree diff for review. Never commit to main, never self-merge. Summarize per skill: clean no-op / drifted (what changed) / flagged (needs human decision).
 

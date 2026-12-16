@@ -1,13 +1,8 @@
 ---
 description: Implement tasks from an OpenSpec change (Experimental)
-swarm: true
-agent_types:
-  - swarm-worker
 ---
 
 Implement tasks from an OpenSpec change.
-
-This workflow state is non-terminal. It implements the change and updates the OpenSpec tasks file; it must not call `report_work_outcome`, and any prose/JSON summary is diagnostic only. The terminal outcome is reported by the later archive state.
 
 $ARGUMENTS
 

@@ -1,9 +1,5 @@
 ---
 description: Enter explore mode - think through ideas, investigate problems, clarify requirements
-swarm: true
-agent_types:
-  - swarm-refinement-room
-  - swarm-lead-dev
 ---
 
 Enter explore mode. Think deeply. Visualize freely. Follow the conversation wherever it goes.

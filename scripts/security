@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Rust security checks inside a Docker container.
-# No host Rust toolchain required — works on swarm worker agents via DinD.
+# No host Rust toolchain required.
 # Uses a newer Rust image for security tools (advisory DB needs CVSS 4.0 support).
 set -euo pipefail
 

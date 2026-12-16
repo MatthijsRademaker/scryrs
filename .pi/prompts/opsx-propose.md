@@ -1,9 +1,5 @@
 ---
 description: Propose a new change - create it and generate all artifacts in one step
-swarm: true
-agent_types:
-  - swarm-refinement-room
-  - swarm-lead-dev
 ---
 
 Propose a new change - create the change and generate all artifacts in one step.
@@ -20,32 +16,15 @@ $ARGUMENTS
 
 ---
 
-**Input**: `$ARGUMENTS` can be additional input. In swarm context, `DEV_SWARM_TASK_ID` takes precedence — the harness always sets it.
+**Input**: `$ARGUMENTS` is the change name, optionally followed by extra context.
 
-The change name is resolved in this priority order:
-
-1. `DEV_SWARM_TASK_ID` environment variable (set automatically by the swarm harness; always the task UUID)
-2. Descriptive name (fallback for manual use on the host)
-
-**Important naming rule**: Openspec change names must start with a letter. Task UUIDs may start with a digit (e.g. `31b9047a-...`). To satisfy this constraint, swarm task IDs are always prefixed with `task-`.
+**Important naming rule**: OpenSpec change names must start with a letter.
 
 **Steps**
 
 1. **Determine the change name**
 
-   Check the authoritative source first:
-
-   ```bash
-   echo "DEV_SWARM_TASK_ID=${DEV_SWARM_TASK_ID:-}"
-   ```
-
-   - If `DEV_SWARM_TASK_ID` is non-empty: use `task-${DEV_SWARM_TASK_ID}` as the change name.
-     The `task-` prefix is required because openspec change names must start with a letter,
-     and task UUIDs may start with a digit.
-   - If `DEV_SWARM_TASK_ID` is empty: use `$ARGUMENTS` directly (if non-empty). This supports manual use on the host.
-   - If BOTH are empty: fail immediately — do NOT prompt or ask.
-
-   **CRITICAL**: The change name MUST be `task-<TASK_ID>` in swarm context. The commit_artifacts hook expects artifacts at `openspec/changes/task-<TASK_ID>/`. Using any other name orphans the artifacts.
+   Use the change name from `$ARGUMENTS`. If it is empty, fail immediately — do NOT prompt or ask.
 
 2. **Create the change directory**
 
@@ -127,5 +106,5 @@ After completing all artifacts, summarize:
 - Always read dependency artifacts before creating a new one
 - If context is critically unclear, ask the user - but prefer making reasonable decisions to keep momentum
 - If a change with that name already exists, ask if user wants to continue it or create a new one
-- After creating the change directory (step 2), verify `openspec/changes/<name>/.openspec.yaml` exists at exactly the expected path. In swarm context the expected path is `openspec/changes/task-<TASK_ID>/`. If it doesn't match, stop and fix the mismatch — do not proceed with artifact creation.
+- After creating the change directory (step 2), verify `openspec/changes/<name>/.openspec.yaml` exists at exactly the expected path. If it doesn't match, stop and fix the mismatch — do not proceed with artifact creation.
 - Verify each artifact file exists after writing before proceeding to next

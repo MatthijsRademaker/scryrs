@@ -1,16 +1,9 @@
 #!/usr/bin/env bash
 # Shared helpers for Docker-backed verification scripts.
-# Used by both host developers (local Docker) and swarm worker agents (DinD).
 set -euo pipefail
 
 # --- Docker socket selection ---
-if [[ "${SWARM_DIND_ENABLED:-}" == "true" ]] && [[ -S /var/run/dind/docker.sock ]]; then
-	DOCKER_SOCK="/var/run/dind/docker.sock"
-	DOCKER_HOST="unix:///var/run/dind/docker.sock"
-else
-	DOCKER_SOCK="/var/run/docker.sock"
-	DOCKER_HOST="unix:///var/run/docker.sock"
-fi
+DOCKER_HOST="unix:///var/run/docker.sock"
 export DOCKER_HOST
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -26,7 +19,7 @@ SECURITY_RUST_IMAGE="${SECURITY_RUST_IMAGE:-rust:1.88.0}"
 # Node.js image, sourced from scripts/.versions. Override with NODE_IMAGE env var.
 NODE_IMAGE="${NODE_IMAGE:-node:22-alpine}"
 
-# --- Volume names (project-scoped, DinD-isolated) ---
+# --- Volume names (project-scoped) ---
 CACHE_VOLUME_REGISTRY="${PROJECT_NAME}-cargo-registry"
 CACHE_VOLUME_GIT="${PROJECT_NAME}-cargo-git"
 CACHE_VOLUME_INSTALLED="${PROJECT_NAME}-cargo-installed"

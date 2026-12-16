@@ -1,8 +1,5 @@
 ---
 description: Archive a completed change in the experimental workflow
-swarm: true
-agent_types:
-  - swarm-worker
 ---
 
 Archive a completed change in the experimental workflow.

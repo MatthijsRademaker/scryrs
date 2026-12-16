@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # Curated Skill Convention
 
-Repo-specific skills in `.pi/skills/` are **curated artifacts**: authored and refreshed by a frontier-tier model, consumed as ground truth by lighter-tier swarm agents. A light model cannot detect a stale skill — it will confidently follow it into files that no longer exist. This convention keeps curated skills true and routable.
+Repo-specific skills in `.pi/skills/` are **curated artifacts**: authored and refreshed by a frontier-tier model, consumed as ground truth by lighter-tier agents. A light model cannot detect a stale skill — it will confidently follow it into files that no longer exist. This convention keeps curated skills true and routable.
 
-Generic tool skills (`tdd`, `github-cli`, `mcp-builder`, …) are exempt from the curation contract but still pass `scripts/skill-lint`.
+Generic tool skills (`tdd`, `mcp-builder`, …) are exempt from the curation contract but still pass `scripts/skill-lint`.
 
 ## Frontmatter contract
 
@@ -44,7 +44,6 @@ Rules:
 
 - `Use when:` MUST contain at least one literal repo path (task prompts usually contain paths; paths are the strongest trigger signal).
 - `Do not use for:` MUST name the neighboring skill(s) that own the adjacent territory, so borders are explicit.
-- Keep agent `skills:` lists in `.pi/agents/*.md` short. Selection among ~6–8 well-bordered skills is reliable; among 18 it is not.
 
 ## Recipe body structure
 
@@ -62,7 +61,7 @@ Exact paths, exact registration points. Every step that changes state ends with 
 Verify: `grep -n 'pub mod' crates/scryrs-cli/src/commands.rs` — your module must appear in the output.
 ```
 
-Verification written as prose is optional to a lazy model; written as a runnable command with an expected observation, it is a step. Verify commands must run in the agent container without language SDKs (grep/ls/git, or `scripts/*` Docker-backed entries).
+Verification written as prose is optional to a lazy model; written as a runnable command with an expected observation, it is a step. Verify commands must run without host language SDKs (grep/ls/git, or `scripts/*` Docker-backed entries).
 
 ### 3. Easy-to-miss details
 
@@ -70,7 +69,7 @@ Verification written as prose is optional to a lazy model; written as a runnable
 
 ### 4. Self-check
 
-Yes/no items the agent must pass before calling `report_work_outcome`. Each item should be checkable with a command or a direct file observation, not a feeling.
+Yes/no items the agent must pass before reporting the work done. Each item should be checkable with a command or a direct file observation, not a feeling.
 
 Map-style skills (orientation documents like `crate-map`) carry the frontmatter contract and description format but are exempt from the recipe body structure.
 

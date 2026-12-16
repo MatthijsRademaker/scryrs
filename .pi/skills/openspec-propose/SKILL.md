@@ -20,26 +20,15 @@ When ready to implement, run /opsx-apply
 
 ---
 
-**Input**: The user's request should contain the change name. In swarm context, `DEV_SWARM_TASK_ID` takes precedence — the harness always sets it.
+**Input**: The user's request should contain the change name.
 
-**Important naming rule**: Openspec change names must start with a letter. Task UUIDs may start with a digit (e.g. `31b9047a-...`). To satisfy this constraint, swarm task IDs are always prefixed with `task-`.
+**Important naming rule**: OpenSpec change names must start with a letter.
 
 **Steps**
 
 1. **Determine the change name**
 
-   Check the authoritative source first:
-   ```bash
-   echo "DEV_SWARM_TASK_ID=${DEV_SWARM_TASK_ID:-}"
-   ```
-
-   - If `DEV_SWARM_TASK_ID` is non-empty: use `task-${DEV_SWARM_TASK_ID}` as the change name.
-     The `task-` prefix is required because openspec change names must start with a letter,
-     and task UUIDs may start with a digit.
-   - If `DEV_SWARM_TASK_ID` is empty: use the provided input as the change name (if non-empty). This supports manual use on the host.
-   - If BOTH are empty: fail immediately — do NOT prompt or ask.
-
-   **CRITICAL**: The change name MUST be `task-<TASK_ID>` in swarm context. The commit_artifacts hook expects artifacts at `openspec/changes/task-<TASK_ID>/`. Using any other name orphans the artifacts.
+   Use the change name from the request. If there is none, fail immediately — do NOT prompt or ask.
 
 2. **Create the change directory**
    ```bash
@@ -115,5 +104,5 @@ After completing all artifacts, summarize:
 - Always read dependency artifacts before creating a new one
 - If context is critically unclear, ask the user - but prefer making reasonable decisions to keep momentum
 - If a change with that name already exists, ask if user wants to continue it or create a new one
-- After creating the change directory (step 2), verify `openspec/changes/<name>/.openspec.yaml` exists at exactly the expected path. In swarm context the expected path is `openspec/changes/task-<TASK_ID>/`. If it doesn't match, stop and fix the mismatch — do not proceed with artifact creation.
+- After creating the change directory (step 2), verify `openspec/changes/<name>/.openspec.yaml` exists at exactly the expected path. If it doesn't match, stop and fix the mismatch — do not proceed with artifact creation.
 - Verify each artifact file exists after writing before proceeding to next

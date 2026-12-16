@@ -1,13 +1,8 @@
 ---
 description: Review the current implementation diff against task and OpenSpec context.
-swarm: true
-agent_types:
-  - swarm-worker
 ---
 
-Review the current implementation before final worker completion.
-
-This workflow state is non-terminal.
+Review the current implementation.
 
 $ARGUMENTS
 
@@ -30,5 +25,4 @@ Use the provided task and OpenSpec context, inspect the repository directly, and
 - Separate confirmed findings from uncertainties.
 - Prefer a short numbered findings list.
 - If there are no findings, state `No findings.` explicitly.
-- Do not implement fixes in this state.
-- Do not call any terminal outcome tool.
+- Do not implement fixes during the review.

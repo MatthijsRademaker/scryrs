@@ -275,4 +275,4 @@ Run `bun run build` in `.devagent/docs/`. This runs the LikeC4 codegen (regenera
 
 ## Related Pages
 
-- [Project Docs Skill](../project-docs/SKILL.md) — how to _consume_ docs (ingestion workflow, llms.txt, golden rule of index-first)
+- [Project Docs Skill](../project-docs/SKILL.md) — how to _consume_ docs (index first, then targeted pages)

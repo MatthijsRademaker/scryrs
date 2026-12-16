@@ -72,7 +72,7 @@ Developer documentation lives under `.devagent/docs/`. The dashboard (`crates/sc
 
 ## Additional Rule Files
 
-- `.pi/rules/*` — project-specific guardrails. Read before modifying agent definitions, architecture docs, or runtime configuration.
+- `.pi/rules/*` — project-specific guardrails. Read before modifying architecture docs or runtime configuration.
 - `.pi/skills/CONVENTION.md` — the curated-skill authoring convention (provenance frontmatter, routing descriptions, recipe structure). Read before creating or editing any repo-specific skill in `.pi/skills/`; `scripts/skill-lint` enforces the path-accuracy floor.
 
 ## Pi Hook Source Ownership
@@ -91,5 +91,3 @@ This repository carries two copies of the Pi trace hook. They are not equal-weig
 3. LLMs/agents **MUST NOT** edit `.pi/extensions/scryrs/index.ts` directly.
 4. LLMs/agents **MUST NOT** treat the installed copy as the leading source or resolution target for hook logic.
 5. After editing `hooks/pi/index.ts`, refresh the installed copy by removing `.pi/extensions/scryrs/index.ts` and re-running `scryrs init --agent pi`.
-
-**Important:** The frontmatter fields `modelEasy`, `modelModerate`, and `modelComplex` in `.pi/agents/*.md` are **live, active runtime configuration** — not dead code, not backwards-compat cruft, not stale config. They drive difficulty-based model routing at runtime, resolved by the vendored `@swarm/swarm-extension` package (see `.pi/extensions/README.md`). Do not remove them under Rules 7 or 9; those rules apply to code, not to active runtime configuration that controls which AI model executes tasks.

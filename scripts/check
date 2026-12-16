@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Rust static checks inside a Docker container.
-# No host Rust toolchain required — works on swarm worker agents via DinD.
+# No host Rust toolchain required.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

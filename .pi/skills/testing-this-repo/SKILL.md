@@ -14,11 +14,11 @@ metadata:
 
 # Testing in This Repo
 
-**Never run cargo, bun, or npm directly on the host** — agent containers have no SDKs; host cargo fails with `command not found`, and even on a dev machine host runs diverge from CI (no `--locked --all-features --all-targets`, no cache volumes). Everything Rust goes through `scripts/lib/docker-verification.sh`'s `run_rust` (image `rust:1.85.0`, repo mounted at `/workspace`).
+**Never run cargo, bun, or npm directly on the host** — host runs diverge from CI (no `--locked --all-features --all-targets`, no cache volumes). Everything Rust goes through `scripts/lib/docker-verification.sh`'s `run_rust` (image `rust:1.85.0`, repo mounted at `/workspace`).
 
 ## Read first
 
-1. `scripts/lib/docker-verification.sh` — the `run_rust` engine every script uses; also the DinD socket selection logic.
+1. `scripts/lib/docker-verification.sh` — the `run_rust` engine every script uses.
 2. `scripts/precommit-run` — the authoritative gate: runs `scripts/check` (fmt, frontend check, cargo check, clippy `-D warnings`, docs publish) then `scripts/test` (full workspace).
 
 ## Steps
@@ -61,7 +61,6 @@ metadata:
 - **`.docker-fixtures/scryrs` is a rebuildable artifact**, overwritten by the E2E lanes (it's a glibc aarch64 binary). Don't assume the committed copy is fresh, and don't debug staleness — the verify scripts rebuild it.
 - **glibc vs musl**: E2E fixtures run in `node:22` (Debian). An Alpine Node image cannot exec the fixture binary — don't "optimize" the image choice.
 - **Frontend and docs steps escape Docker**: `scripts/check`'s dashboard step and `scripts/verify-docs-publish`'s rspress build call host `bun`/`node`. Without Bun on the host these steps fail — that is an environment limit, not your change; report it rather than weakening the script (see dashboard-ui for the fallback).
-- **DinD**: the socket at `/var/run/dind/docker.sock` is used only when `SWARM_DIND_ENABLED=true` AND it exists; otherwise scripts silently fall back to the default socket.
 
 ## Self-check before reporting done
 

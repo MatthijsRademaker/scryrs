@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Rust tests inside a Docker container.
-# No host Rust toolchain required — works on swarm worker agents via DinD.
+# No host Rust toolchain required.
 #
 # Usage:
 #   scripts/test              Run Rust tests only (default lane)
