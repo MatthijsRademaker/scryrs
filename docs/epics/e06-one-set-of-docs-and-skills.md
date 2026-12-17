@@ -13,10 +13,11 @@ This project has two docs sites and two sets of workflow skills. This epic leave
 - [docs-folder-is-a-setting](../decisions/docs-folder-is-a-setting.md)
 - [llms-txt-is-the-docs-source](../decisions/llms-txt-is-the-docs-source.md)
 - [markdown-is-the-only-publisher](../decisions/markdown-is-the-only-publisher.md)
+- [docs-pages-are-file-paths](../decisions/docs-pages-are-file-paths.md)
 
 ## Open questions
 
-- How do routes refer to docs pages, now that the new site has no `/project-docs/` base?
+- Who makes `llms.txt` in a fresh checkout? The docs build writes it to `docs/doc_build/`, which Git ignores.
 
 ## Unclear areas
 
