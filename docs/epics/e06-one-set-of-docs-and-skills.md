@@ -16,11 +16,11 @@ This project has two docs sites and two sets of workflow skills. This epic leave
 ## Open questions
 
 - What happens to the Rspress publisher, which needs a `_nav.json` that the new site does not have?
-- Do the architecture diagrams and the roadmap diagram stay?
 - How do routes refer to docs pages, now that the new site has no `/project-docs/` base?
 
 ## Unclear areas
 
+- Where the LikeC4 sources live and how the new site shows the diagrams: the maintainer expects the next rodeo release to ship LikeC4 in its docs setup.
 - How pages get a useful description in `llms.txt`: an epic page now shows only its status there.
 - Which scryrs-specific verification steps in the old docs-writing skill have to survive its removal.
 - Whether the project's skill-curation skill and convention still add anything beside the rodeo's own.
@@ -33,4 +33,6 @@ This project has two docs sites and two sets of workflow skills. This epic leave
 
 ## Ordered changes
 
-None yet. The nine open changes from the handoff are settled and archived.
+The LikeC4 diagrams and the `likec4-dsl` skill stay. The diagrams are up to date in the old site, and move to the new one once the rodeo release that ships LikeC4 is installed.
+
+No changes yet. The nine open changes from the handoff are settled and archived.

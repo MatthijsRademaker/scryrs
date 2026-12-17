@@ -1,123 +1,179 @@
 model {
-  user_ci_agent = actor "User / CI / Agent"
+  agent = actor "Coding agent" {
+    description "Claude Code or Pi, with the scryrs hook installed"
+  }
+  maintainer = actor "Maintainer"
 
-  markdown_docs = docs "Markdown docs repos"
-  project_docs = docs "Rspress project docs"
-  llms_index = docs "llms.txt outputs"
-
-  repo = workspace "scryrs workspace" {
+  repo = system "scryrs workspace" {
     cli = crate "scryrs-cli" {
-      technology "Feature-gated Rust CLI"
+      technology "The scryrs binary"
+      description "Runs every command; builds the graph and the routes itself"
+    }
+
+    adapter_harness = crate "scryrs-adapter-harness" {
+      technology "Harness events to trace events"
     }
 
     core = crate "scryrs-core" {
-      technology "Trace and hotspot foundation"
-
-      record_ingest = flowstep "record ingest"
-      event_store = flowstep "event store"
-      trace_collection = flowstep "trace collection"
-      hotspot_scoring = flowstep "hotspot scoring"
-      hotspots_report = flowstep "hotspots report"
+      technology "Trace store and hotspot scoring"
     }
 
     graph = crate "scryrs-graph" {
-      technology "Knowledge graph foundation"
-
-      graph_build = flowstep "graph build"
-    }
-
-    dashboard = crate "scryrs-dashboard" {
-      technology "Local dashboard and SPA server"
-
-      dashboard_server = flowstep "dashboard server"
+      technology "Knowledge graph container"
     }
 
     curator = crate "scryrs-curator" {
-      technology "Proposal foundation"
-
-      proposal_creation = flowstep "proposal creation"
+      technology "Proposals and review decisions"
     }
 
     runtime = crate "scryrs-runtime" {
-      technology "Routing helper foundation"
+      technology "Route matching"
+    }
 
-      routing_hint = flowstep "routing hint"
+    server = crate "scryrs-server" {
+      technology "Live HTTP server"
+      description "Takes trace events from many agents and serves the shared state"
+    }
+
+    dashboard = crate "scryrs-dashboard" {
+      technology "Web dashboard"
+      description "Reads local files, or a live server"
+    }
+
+    adapter_markdown = crate "scryrs-adapter-markdown" {
+      technology "Markdown publisher"
+    }
+
+    adapter_rspress = crate "scryrs-adapter-rspress" {
+      technology "Rspress publisher"
+    }
+
+    policy = crate "scryrs-policy" {
+      technology "Allow and deny decisions"
+    }
+
+    sandbox = crate "scryrs-sandbox" {
+      technology "Tool and filesystem limits"
+    }
+
+    telemetry = crate "scryrs-telemetry" {
+      technology "Privacy defaults"
+    }
+
+    llm = crate "scryrs-llm" {
+      technology "Model client boundary"
+    }
+
+    curator_llm = crate "scryrs-curator-llm" {
+      technology "Model-drafted proposals"
+      description "Library only: no other crate uses it"
     }
 
     types = contract "scryrs-types" {
       technology "Shared contracts"
+      description "Every other crate depends on it"
     }
 
-    policy = crate "scryrs-policy" {
-      technology "Deterministic guardrails"
-    }
+    cli -[depends]-> adapter_harness
+    cli -[depends]-> core
+    cli -[depends]-> graph
+    cli -[depends]-> curator
+    cli -[depends]-> runtime
+    cli -[depends]-> server
+    cli -[depends]-> dashboard
+    cli -[depends]-> adapter_markdown
+    cli -[depends]-> adapter_rspress
+    cli -[depends]-> policy "linked, not called"
+    cli -[depends]-> sandbox "linked, not called"
+    cli -[depends]-> telemetry "linked, not called"
+    cli -[optional]-> llm "llm feature, not called"
+    cli -[depends]-> types
 
-    sandbox = crate "scryrs-sandbox" {
-      technology "Capability boundary"
-    }
+    server -[depends]-> core
+    server -[depends]-> curator
+    server -[depends]-> runtime
+    server -[depends]-> types
+    dashboard -[depends]-> curator
+    dashboard -[depends]-> runtime
+    dashboard -[depends]-> types
+    adapter_rspress -[depends]-> adapter_markdown
+    adapter_rspress -[depends]-> types
+    curator_llm -[depends]-> llm
+    curator_llm -[depends]-> types
 
-    telemetry = crate "scryrs-telemetry" {
-      technology "Privacy and telemetry defaults"
-    }
-
-    llm = crate "scryrs-llm" {
-      #optional
-      technology "Optional model boundary"
-    }
-
-    adapter_markdown = crate "scryrs-adapter-markdown" {
-      technology "Markdown publishing surface"
-    }
-
-    adapter_rspress = crate "scryrs-adapter-rspress" {
-      #optional
-      technology "Rspress publishing surface"
-    }
+    adapter_harness -[depends]-> types
+    core -[depends]-> types
+    graph -[depends]-> types
+    curator -[depends]-> types
+    runtime -[depends]-> types
+    adapter_markdown -[depends]-> types
+    policy -[depends]-> types
+    sandbox -[depends]-> types
+    telemetry -[depends]-> types
+    llm -[depends]-> types
   }
 
-  user_ci_agent -> repo.cli
+  local = system "Project's .scryrs/ folder" {
+    trace_db = store "scryrs.db" {
+      description "Trace events"
+    }
+    hotspots = store "hotspots.json"
+    graph = store "graph.json"
+    routes = store "routes.json"
+    proposals = store "proposals/"
+    accepted = store "accepted/"
+  }
 
-  repo.cli -> repo.core
-  repo.cli -> repo.graph
-  repo.cli -> repo.curator
-  repo.cli -> repo.runtime
-  repo.cli -> repo.adapter_markdown
-  repo.cli -> repo.policy
-  repo.cli -> repo.sandbox
-  repo.cli -> repo.telemetry
-  repo.cli -> repo.dashboard
-  repo.cli -[optional]-> repo.llm
-  repo.cli -[optional]-> repo.adapter_rspress
+  server_db = store "server.db" {
+    description "Events, scores, signals, routes and proposals per repository"
+  }
 
-  repo.core -> repo.types
-  repo.graph -> repo.types
-  repo.curator -> repo.types
-  repo.runtime -> repo.types
+  markdown_output = docs "Markdown folder"
+  docs_source = docs "Rspress docs source" {
+    description "accepted-knowledge/ pages and _nav.json"
+  }
+  docs_site = docs "Built docs site" {
+    description "HTML pages and llms.txt"
+  }
 
-  repo.policy -> repo.sandbox "allow / deny"
-  repo.sandbox -> repo.telemetry "redacted events"
-  repo.telemetry -[optional]-> repo.llm "optional explanation"
+  maintainer -> repo.cli "proposals accept"
+  maintainer -> repo.dashboard "accept in the dashboard"
+  repo.cli -> repo.curator "write decision"
+  repo.dashboard -> repo.curator "write decision"
+  repo.curator -> local.accepted "accepted proposal"
+  local.accepted -> repo.adapter_markdown "publish markdown"
+  local.accepted -> repo.adapter_rspress "publish rspress"
+  repo.adapter_markdown -> markdown_output "writes pages"
+  repo.adapter_rspress -> docs_source "writes pages and menu"
+  docs_source -> docs_site "site build"
 
-  repo.core -> repo.adapter_markdown "hotspots"
-  repo.curator -> repo.adapter_markdown "proposals"
-  repo.graph -> repo.adapter_rspress "routing metadata"
-  repo.curator -> repo.adapter_rspress "docs routes"
-  repo.adapter_markdown -> markdown_docs "publishes Markdown"
-  repo.adapter_rspress -> project_docs "publishes docs site"
-  repo.adapter_rspress -> llms_index "integrates llms.txt"
+  // The epics and their order come from docs/roadmap.md.
+  plan = system "Roadmap" {
+    e06 = epic "One set of docs and skills" {
+      technology "e06"
+    }
+    find_way = milestone "Agents find their way" {
+      e01 = epic "Agents use scryrs" {
+        technology "e01"
+      }
+      e02 = epic "A map of the whole code" {
+        technology "e02"
+      }
+    }
+    e03 = epic "Approval with or without the maintainer" {
+      technology "e03"
+    }
+    e04 = epic "Areas named by responsibility" {
+      technology "e04"
+    }
+    e05 = epic "Core and confusing code" {
+      technology "e05"
+    }
 
-  repo.cli -> repo.core.record_ingest "record command"
-  repo.core.record_ingest -> repo.core.event_store "persist trace"
-  repo.core.trace_collection -> repo.core.hotspot_scoring "collect trace"
-  repo.core.event_store -> repo.core.hotspot_scoring "load persisted events"
-  repo.core.hotspot_scoring -> repo.graph "score hotspots"
-  repo.core.hotspot_scoring -> repo.core.hotspots_report "materialize hotspot report"
-  repo.core.hotspots_report -> repo.graph.graph_build "publish evidence"
-  repo.core.hotspots_report -> repo.dashboard.dashboard_server "serve dashboard"
-  repo.dashboard.dashboard_server -> repo.graph.graph_build "Phase 4: graph inputs"
-  repo.graph -> repo.curator.proposal_creation "update graph"
-  repo.graph.graph_build -> repo.runtime.routing_hint "emit route manifests"
-  repo.graph.graph_build -> repo.curator.proposal_creation "derive proposals"
-  repo.curator.proposal_creation -> repo.adapter_rspress "publish docs route"
-  repo.adapter_rspress -> repo.runtime.routing_hint "emit routing hint"
+    e06 -> find_way.e01
+    find_way.e01 -> find_way.e02
+    find_way.e02 -> e03 "only if scryrs wins the comparison"
+    e03 -> e04
+    e04 -> e05
+  }
 }

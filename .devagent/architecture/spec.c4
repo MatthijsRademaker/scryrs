@@ -1,6 +1,4 @@
 specification {
-  tag optional
-
   element actor {
     notation "Actor"
     style {
@@ -9,8 +7,8 @@ specification {
     }
   }
 
-  element workspace {
-    notation "Workspace"
+  element system {
+    notation "System"
   }
 
   element crate {
@@ -23,6 +21,13 @@ specification {
   element contract {
     notation "Shared Contract"
     style {
+      color secondary
+    }
+  }
+
+  element store {
+    notation "Store"
+    style {
       shape storage
     }
   }
@@ -34,13 +39,20 @@ specification {
     }
   }
 
-  element flowstep {
-    notation "Flow Step"
-    style {
-      shape component
-    }
+  element milestone {
+    notation "Milestone"
   }
 
+  element epic {
+    notation "Epic"
+  }
+
+  // A Cargo dependency. Every other relationship is data that moves at run time.
+  relationship depends {
+    line solid
+  }
+
+  // A Cargo dependency that only a non-default feature switches on.
   relationship optional {
     color muted
     line dashed

@@ -17,7 +17,7 @@ The dashboard is a Vue frontend at `crates/scryrs-dashboard/frontend/`, not a do
 
 ## Architecture Page Contract
 
-`.devagent/docs/docs/architecture.mdx` embeds LikeC4 diagrams with `<likec4-view view-id="…">`. Each `view-id` MUST match a view defined in `.devagent/architecture/views.c4` (elements live in `model.c4`, the spec in `spec.c4`). Current view IDs: `workspace-topology`, `runtime-flow`, `roadmap-phases`, `guardrail-boundary`, `publishing-surfaces`. A `view-id` with no matching view is a doc bug — the embed renders empty rather than failing the build. After changing the `.c4` sources, update `architecture.mdx` and rebuild docs (`bun run build` runs the LikeC4 codegen first).
+`.devagent/docs/docs/architecture.mdx` embeds LikeC4 diagrams with `<likec4-view view-id="…">`. Each `view-id` MUST match a view defined in `.devagent/architecture/views.c4` (elements live in `model.c4`, the spec in `spec.c4`). Current view IDs: `workspace-topology`, `runtime-flow`, `live-flow`, `roadmap`, `guardrail-boundary`, `publishing-surfaces`. A `view-id` with no matching view is a doc bug — the embed renders empty rather than failing the build. After changing the `.c4` sources, update `architecture.mdx` and rebuild docs (`bun run build` runs the LikeC4 codegen first).
 
 ## When to Write or Rewrite a Doc
 
@@ -105,7 +105,7 @@ For smaller or secondary pages where a full LikeC4 view is overkill, an ASCII sk
 
 ### 3. Show the runtime flow with a second diagram
 
-When there's an execution flow, show it separately from topology — topology shows _where things are_, flow shows _how things work_. On the architecture page this is the `runtime-flow` LikeC4 view; elsewhere an ASCII sketch works:
+When there's an execution flow, show it separately from topology — topology shows _where things are_, flow shows _how things work_. On the architecture page these are the `runtime-flow` and `live-flow` LikeC4 views; elsewhere an ASCII sketch works:
 
 ```
 ┌──────────────────────────────────────────────────┐

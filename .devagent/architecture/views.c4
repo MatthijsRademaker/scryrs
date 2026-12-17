@@ -1,117 +1,125 @@
 views {
   view workspace-topology {
     title "Workspace Topology"
+    description "Cargo dependencies between the crates"
 
-    include user_ci_agent
-    include repo.cli
-    include repo.core, repo.graph, repo.curator, repo.runtime, repo.dashboard
-    include repo.types
-    include repo.policy, repo.sandbox, repo.telemetry
-    include repo.adapter_markdown, repo.adapter_rspress
-    include repo.llm
+    group "Binary" {
+      include repo.cli
+    }
+
+    group "Servers" {
+      include repo.server, repo.dashboard
+    }
 
     group "Core suite" {
-      include repo.core, repo.graph, repo.curator, repo.runtime, repo.dashboard
+      include repo.core, repo.graph, repo.curator, repo.runtime
+    }
+
+    group "Adapters" {
+      include repo.adapter_harness, repo.adapter_markdown, repo.adapter_rspress
+    }
+
+    group "Guardrails, not called yet" {
+      include repo.policy, repo.sandbox, repo.telemetry
+    }
+
+    group "Model boundary, not called yet" {
+      include repo.curator_llm, repo.llm
     }
 
     group "Shared contracts" {
       include repo.types
     }
 
-    group "Guardrails" {
-      include repo.policy, repo.sandbox, repo.telemetry
-    }
-
-    group "Adapters" {
-      include repo.adapter_markdown, repo.adapter_rspress
-    }
-
-    group "Optional model boundary" {
-      include repo.llm
-    }
+    exclude * -> * where kind is not depends and kind is not optional
+    // Every crate depends on scryrs-types; its own description says so.
+    exclude * -> repo.types
 
     style repo.cli { color primary }
-    style repo.types { color secondary }
-    style repo.core, repo.graph, repo.curator, repo.runtime, repo.dashboard { color blue }
+    style repo.server, repo.dashboard { color indigo }
+    style repo.core, repo.graph, repo.curator, repo.runtime { color blue }
+    style repo.adapter_harness, repo.adapter_markdown, repo.adapter_rspress { color green }
     style repo.policy, repo.sandbox, repo.telemetry { color amber }
-    style repo.adapter_markdown, repo.adapter_rspress { color green }
-    style repo.llm { color muted; border dashed }
+    style repo.llm, repo.curator_llm { color muted }
 
-    autoLayout TopBottom
+    autoLayout LeftRight
   }
 
   dynamic view runtime-flow {
-    title "Runtime Flow"
+    title "Local Flow"
+    description "Everything stays in the project's .scryrs/ folder; each command reads the file the one before it wrote"
+    variant sequence
 
-    user_ci_agent -> repo.core.trace_collection "agent session"
-    repo.core.trace_collection -> repo.core.hotspot_scoring "collect trace"
-    repo.core.hotspot_scoring -> repo.graph "score hotspots"
-    repo.graph -> repo.curator.proposal_creation "update knowledge graph"
-    repo.curator.proposal_creation -> repo.adapter_rspress "publish docs route"
-    repo.adapter_rspress -> repo.runtime.routing_hint "emit routing hint"
-
-    style repo.core.trace_collection, repo.core.hotspot_scoring { color primary }
-    style repo.graph, repo.curator.proposal_creation { color secondary }
-    style repo.adapter_rspress, repo.runtime.routing_hint { color green }
+    agent -> repo.cli "tool event, through the hook"
+    repo.cli -> repo.adapter_harness "translate"
+    repo.cli -> local.trace_db "store the trace event"
+    repo.cli -> repo.core "hotspots: score the trace"
+    repo.cli -> local.hotspots "write"
+    repo.cli -> repo.graph "graph: join hotspots, docs and accepted knowledge"
+    repo.cli -> local.graph "write"
+    repo.cli -> local.routes "route: project the graph"
+    repo.cli -> repo.curator "propose: hotspots and graph"
+    repo.cli -> local.proposals "write for review"
+    agent -> repo.cli "route explain"
+    repo.cli -> repo.runtime "match the query against routes.json"
+    agent <- repo.cli "where to look"
   }
 
-  dynamic view roadmap-phases {
-    title "Roadmap Phases"
+  dynamic view live-flow {
+    title "Live Flow"
+    description "Many agents and checkouts share one server"
+    variant sequence
 
-    user_ci_agent -> repo.cli "Phase 1: deterministic proxy CLI"
-    repo.cli -> repo.core.record_ingest "record raw trace events"
-    repo.core.record_ingest -> repo.core.event_store "persist event stream"
-    repo.core.event_store -> repo.core.hotspot_scoring "Phase 2: score hotspots"
-    repo.core.hotspot_scoring -> repo.core.hotspots_report "emit stable hotspot outputs"
-    repo.core.hotspots_report -> repo.dashboard.dashboard_server "Phase 3: local dashboard"
-    repo.dashboard.dashboard_server -> repo.graph.graph_build "Phase 4: build graph inputs"
-    repo.graph.graph_build -> repo.runtime.routing_hint "Phase 5: route manifests"
-    repo.graph.graph_build -> repo.curator.proposal_creation "Phase 6: proposal inputs"
-    repo.curator.proposal_creation -> repo.adapter_rspress "Phase 7: publish reviewable knowledge"
-
-    style repo.cli, repo.core.record_ingest, repo.core.event_store { color primary }
-    style repo.core.hotspot_scoring, repo.core.hotspots_report { color blue }
-    style repo.dashboard.dashboard_server { color amber }
-    style repo.graph.graph_build, repo.runtime.routing_hint { color secondary }
-    style repo.curator.proposal_creation, repo.adapter_rspress { color green }
+    agent -> repo.cli "tool event, through the hook"
+    repo.cli -> repo.adapter_harness "translate"
+    repo.cli -> repo.server "send the trace event"
+    repo.server -> repo.core "score the event"
+    repo.server -> server_db "store event, score and signals"
+    repo.cli -> repo.server "hotspots --mode live: fetch the ranking"
+    repo.cli -> repo.server "route publish, proposals publish"
+    maintainer -> repo.dashboard "browse and review"
+    repo.dashboard -> repo.server "read, review and follow signals"
+    repo.server -> server_db "store the review"
   }
 
   view guardrail-boundary {
     title "Guardrail Boundary"
+    description "The guardrail and model crates exist, but no command calls them yet"
 
-    include repo.cli, repo.policy, repo.sandbox, repo.telemetry, repo.llm
+    include repo.cli, repo.policy, repo.sandbox, repo.telemetry, repo.llm, repo.curator_llm
 
     style repo.cli { color primary }
-    style repo.policy { color red }
-    style repo.sandbox { color amber }
-    style repo.telemetry { color secondary }
-    style repo.llm { color muted; border dashed }
+    style repo.policy, repo.sandbox, repo.telemetry { color amber }
+    style repo.llm, repo.curator_llm { color muted }
 
     autoLayout LeftRight
   }
 
   view publishing-surfaces {
     title "Publishing Surfaces"
+    description "Only accepted proposals are published"
 
-    include repo.core, repo.graph, repo.curator
+    include maintainer
+    include repo.cli, repo.dashboard, repo.curator
+    include local.accepted
     include repo.adapter_markdown, repo.adapter_rspress
-    include markdown_docs, project_docs, llms_index
+    include markdown_output, docs_source, docs_site
+    exclude * -> * where kind is depends
 
-    group "Suite outputs" {
-      include repo.core, repo.graph, repo.curator
-    }
-
-    group "Adapter crates" {
-      include repo.adapter_markdown, repo.adapter_rspress
-    }
-
-    group "Published surfaces" {
-      include markdown_docs, project_docs, llms_index
-    }
-
-    style repo.core, repo.graph, repo.curator { color blue }
+    style repo.cli, repo.dashboard, repo.curator { color blue }
     style repo.adapter_markdown, repo.adapter_rspress { color green }
-    style markdown_docs, project_docs, llms_index { color secondary }
+    style local.accepted, markdown_output, docs_source, docs_site { color secondary }
+
+    autoLayout LeftRight
+  }
+
+  view roadmap {
+    title "Roadmap"
+    description "The order of the epics, from docs/roadmap.md"
+
+    include plan.e06, plan.find_way, plan.find_way.*, plan.e03, plan.e04, plan.e05
+
+    style plan.find_way { color primary }
 
     autoLayout LeftRight
   }

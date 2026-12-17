@@ -14,13 +14,25 @@ scryrs is a Rust workspace split by product capability: the CLI composes feature
 
 The key architectural separation: **suite crates own product capabilities**, **guardrail crates bound unsafe or privacy-sensitive behavior**, and **adapters are publishing surfaces**. `crates/scryrs-cli` composes those pieces through Cargo features; `crates/scryrs-types` keeps cross-crate contracts small and explicit.
 
-## Runtime Flow
+## Local Flow
 
 <ClientOnly>
   <div style={{ margin: '1.5rem 0', minHeight: '26rem' }}>
-    <likec4-view view-id="runtime-flow" browser="false"></likec4-view>
+    <likec4-view view-id="runtime-flow" dynamic-variant="sequence"></likec4-view>
   </div>
 </ClientOnly>
+
+The crates do not call each other along this path. The CLI runs each command, and the commands hand over through files in `.scryrs/`.
+
+## Live Flow
+
+<ClientOnly>
+  <div style={{ margin: '1.5rem 0', minHeight: '26rem' }}>
+    <likec4-view view-id="live-flow" dynamic-variant="sequence"></likec4-view>
+  </div>
+</ClientOnly>
+
+With a remote configured, the hook sends each trace event to `scryrs server` instead of the local store. The server keeps its own database per deployment, with data separated by repository, and the dashboard reads and reviews through it.
 
 The LLM layer is not in the policy path. `crates/scryrs-llm` is an optional transport boundary for explanation, suggestion ranking, or patch drafting. Deterministic crates produce evidence first; model-backed features can interpret that evidence later.
 
@@ -32,6 +44,8 @@ The LLM layer is not in the policy path. `crates/scryrs-llm` is an optional tran
 | `crates/scryrs-types` | Shared contracts | Prevents circular dependencies and keeps cross-crate data shapes explicit. |
 | `crates/scryrs-core` | Trace and hotspot foundation | Preserves standalone hotspot detection without docs-site assumptions. Exports shared `per_event_contribution()` contract for deterministic batch and live scoring alignment. |
 | `crates/scryrs-server` | Central trace ingest and live hotspot server | Long-lived HTTP server for `POST /v1/trace-events/batch` with server-owned SQLite persistence and first-writer-wins idempotency. Also exposes read-only `GET /v1/repositories/{repository_id}/hotspots` (cumulative and session-scoped live hotspot rankings) and `GET /v1/repositories/{repository_id}/signals` (SSE stream of `HotspotSignal` records with `?after=<signal_id>` cursor replay/resume). Signals are fanned out via a `tokio::sync::broadcast` channel; subscribers receive a replay-then-live stream that prevents gaps. |
+| `crates/scryrs-dashboard` | Web dashboard | Shows hotspots, sessions, routes and proposals from local files or a live server, and records proposal reviews. |
+| `crates/scryrs-adapter-harness` | Harness event translation | Turns Claude Code and Pi tool events into canonical trace events. |
 | `crates/scryrs-graph` | Knowledge graph foundation | Owns routing graph concepts separate from trace collection. |
 | `crates/scryrs-curator` | Deterministic proposal engine | Turns hotspot and graph evidence into reviewable docs, skill, decision, memory, or grouping proposals. |
 | `crates/scryrs-curator-llm` | Optional model-assisted curator layer | Drafts or suggests proposals over bounded evidence without entering deterministic ingest, scoring, graph, or route paths. |
@@ -50,7 +64,7 @@ The LLM layer is not in the policy path. `crates/scryrs-llm` is an optional tran
 
 ```text
 default
-= core + graph + curator + markdown + runtime + guardrails + server
+= core + dashboard + graph + curator + markdown + rspress + runtime + guardrails + server
 
 guardrails
 = policy + sandbox + telemetry
@@ -75,7 +89,7 @@ cargo run -p scryrs-cli --features full -- hotspots .
   </div>
 </ClientOnly>
 
-Policy comes before model use. Sandbox and telemetry crates exist even before full implementations so future features have obvious homes and do not smuggle shell access, write access, or remote logging into product crates.
+No command calls the guardrail or model crates yet. They exist before full implementations so future features have obvious homes and do not smuggle shell access, write access, or remote logging into product crates.
 
 ## Publishing Surfaces
 
@@ -87,7 +101,7 @@ scryrs does not replace a documentation system. It tells the docs system what it
   </div>
 </ClientOnly>
 
-Adapters depend on shared contracts and suite outputs. Core detection should never depend on Rspress, Markdown layout, or a published docs site.
+Adapters depend on shared contracts and read accepted proposals only. The Rspress adapter writes pages and `_nav.json`; the site build makes `llms.txt`. Core detection should never depend on Rspress, Markdown layout, or a published docs site.
 
 ## Source-of-Truth Rules
 
@@ -142,8 +156,7 @@ Adapters depend on shared contracts and suite outputs. Core detection should nev
   - **SSE signal streaming**: `GET /v1/repositories/{repository_id}/signals` returns a `text/event-stream` with `HotspotSignal` records (id, subject identity, score, delta, window, threshold, evidence row IDs, created-at timestamp). Supports `?after=<signal_id>` for cursor-based replay/resume. The stream is infinite (replay phases then live broadcast); subscribers should disconnect cleanly rather than draining it.
   - **Graph / route / proposal state**: `scryrs graph`, `scryrs route`, and `scryrs propose` are shipped artifact commands. Current graph build is structural (hotspot subject nodes plus optional docs hierarchy), route generation is one-entry-per-node with explicit `contains` grouping only, and proposal generation is review-first JSON output under `.scryrs/proposals/` only.
   - **Optional LLM boundary**: `crates/scryrs-curator-llm` is library-only. It adds bounded drafting and grouping suggestion APIs, but no CLI command, no default-feature dependency, and no automatic mutation of graph, route, or docs truth.
-  - **Still deferred**: runtime retrieval decisions, proposal acceptance workflow, and adapter publishing remain downstream work.
-- LikeC4 views on this page are high-level architecture projections, not exhaustive Cargo dependency graphs.
+- LikeC4 views on this page are high-level architecture projections, not exhaustive Cargo dependency graphs: the topology leaves out the dependency every crate has on `scryrs-types`.
 - Rust toolchain is not installed in the current local environment, so cargo-backed verification is blocked until `rust-toolchain.toml` can be installed.
 - `tests/golden/`, `tests/integration/`, and `tests/llm/` are `.gitkeep` placeholder directories with no active test suites. These remain deferred until a real test suite is designed to occupy each directory. Adding tests to these directories before their purpose is defined would create untethered suites with no clear assertion boundary.
 
