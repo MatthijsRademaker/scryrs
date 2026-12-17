@@ -12,10 +12,10 @@ This project has two docs sites and two sets of workflow skills. This epic leave
 
 - [docs-folder-is-a-setting](../decisions/docs-folder-is-a-setting.md)
 - [llms-txt-is-the-docs-source](../decisions/llms-txt-is-the-docs-source.md)
+- [markdown-is-the-only-publisher](../decisions/markdown-is-the-only-publisher.md)
 
 ## Open questions
 
-- What happens to the Rspress publisher, which needs a `_nav.json` that the new site does not have?
 - How do routes refer to docs pages, now that the new site has no `/project-docs/` base?
 
 ## Unclear areas
