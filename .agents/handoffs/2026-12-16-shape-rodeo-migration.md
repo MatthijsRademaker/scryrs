@@ -100,9 +100,7 @@ Delete `.devagent/` once nothing outside `openspec/changes/archive/` names it. U
 ## Decisions made
 
 - The default `docs/` site replaces `.devagent/docs/`, and skills come from the rodeo. The maintainer chose both on 2026-12-16; neither is a recorded decision yet.
-- **Needs a shape round:** does the CLI's built-in docs path become `docs/`, or a setting? A setting suits other projects that use scryrs; a fixed path is simpler.
-- **Needs a shape round:** do the four architecture diagrams and the roadmap diagram stay? They need LikeC4 code generation and `theme/ClientOnly.tsx`, which the scaffold lacks. If they stay, `.devagent/architecture/` needs a new home.
-- **Needs a shape round:** do route references keep the form `project-docs/<slug>`?
+- The three questions that needed a shape round are settled; [the epic](../../docs/epics/e06-one-set-of-docs-and-skills.md) indexes the decisions. The diagrams stay. Steps 1 and 5 are done, and step 3 is the epic's first two changes.
 
 ## Assumptions
 
@@ -111,6 +109,6 @@ Delete `.devagent/` once nothing outside `openspec/changes/archive/` names it. U
 
 ## Next step
 
-- **Skill:** `shape`, after the maintainer has run `/vision`.
-- **Target:** an epic for this migration.
-- **Action:** settle the three open questions above, then specify step 3 as its first change.
+- **Skill:** `shape`, after the epic's first two changes are closed and the rodeo release that ships LikeC4 is installed.
+- **Target:** steps 2, 4 and 6 of this handoff.
+- **Action:** settle the epic's unclear areas, then plan those steps as changes.
