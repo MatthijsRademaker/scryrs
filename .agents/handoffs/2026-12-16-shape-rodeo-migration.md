@@ -74,8 +74,7 @@ This is a product change, so specify it as an OpenSpec change of its own.
 - Remove the `openspec-*` skills and `opsx-*` prompts only after step 5, because the open changes use the old schema.
 - Keep the skills about scryrs: `add-adapter`, `add-cli-command`, `crate-map`, `dashboard-ui`, `graph-core-changes`, `pi-hook-changes`, `testing-this-repo`.
 - Keep the tool skills, which the rodeo does not offer: `ccc`, `frontend-design`, `likec4-dsl`, `mcp-builder`, `playwright-cli`, `shadcn-vue`.
-- `curate-skills` and `CONVENTION.md` overlap with `writing-for-agents`. Compare them before removing either.
-- Then fix references to removed skills in `AGENTS.md`, `CONVENTION.md`, `testing-this-repo`, `graph-core-changes` and `curate-skills`.
+- All but the two docs skills are handled by the [skills handoff](2026-12-17-build-replace-workflow-skills.md). `project-docs` and `docs-writer` leave in step 6, with the old site.
 
 ### 5. Settle the nine open changes
 
@@ -110,5 +109,5 @@ Delete `.devagent/` once nothing outside `openspec/changes/archive/` names it. U
 ## Next step
 
 - **Skill:** `shape`, after the epic's first two changes are closed and the rodeo release that ships LikeC4 is installed.
-- **Target:** steps 2, 4 and 6 of this handoff.
+- **Target:** steps 2 and 6 of this handoff, with the two docs skills of step 4. Rodeo v0.43.0 does not ship LikeC4.
 - **Action:** settle the epic's unclear areas, then plan those steps as changes.

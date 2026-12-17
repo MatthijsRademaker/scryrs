@@ -15,6 +15,7 @@ This project has two docs sites and two sets of workflow skills. This epic leave
 - [markdown-is-the-only-publisher](../decisions/markdown-is-the-only-publisher.md)
 - [docs-pages-are-file-paths](../decisions/docs-pages-are-file-paths.md)
 - [a-hook-builds-missing-docs](../decisions/a-hook-builds-missing-docs.md)
+- [changes-keep-skills-true](../decisions/changes-keep-skills-true.md)
 
 ## Open questions
 
@@ -25,7 +26,6 @@ None.
 - Where the LikeC4 sources live and how the new site shows the diagrams: the maintainer expects the next rodeo release to ship LikeC4 in its docs setup.
 - How pages get a useful description in `llms.txt`: an epic page now shows only its status there.
 - Which scryrs-specific verification steps in the old docs-writing skill have to survive its removal.
-- Whether the project's skill-curation skill and convention still add anything beside the rodeo's own.
 
 ## Out of scope
 
@@ -37,8 +37,9 @@ None.
 
 1. `e06-remove-rspress-publisher`: remove the Rspress publisher and the check that publishes into the old docs site; the Markdown publisher stays.
 2. `e06-find-docs-through-llms-txt`: the docs folder setting, reading docs from `llms.txt`, docs pages as file paths, and the hook that builds missing docs.
+3. Replace the workflow skills: remove the old test-driven skill, the four `openspec-*` skills and the `opsx-*` prompts, which the rodeo's skills replace, and the skill-refresh skill with its convention and notes. It waits for neither change 1 or 2 nor LikeC4. It changes no specified behaviour, so it is built as small work without a formal change.
 
-After these two, still to be planned: move the pages and diagrams to `docs/`, replace the workflow skills, and remove `.devagent/`.
+Still to be planned, after changes 1 and 2 and the rodeo release that ships LikeC4: move the pages and diagrams to `docs/`, and remove `.devagent/` together with the `docs-writer` and `project-docs` skills, which describe the old site.
 
 The LikeC4 diagrams and the `likec4-dsl` skill stay. The diagrams are up to date in the old site, and move to the new one once the rodeo release that ships LikeC4 is installed.
 
