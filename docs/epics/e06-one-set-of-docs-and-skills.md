@@ -17,7 +17,7 @@ This project has two docs sites and two sets of workflow skills. This epic leave
 
 ## Open questions
 
-- Who makes `llms.txt` in a fresh checkout? The docs build writes it to `docs/doc_build/`, which Git ignores.
+- Does scryrs ship the hook that builds missing docs, or is it this project's own? Settled: a hook looks for `llms.txt`, which Git ignores, and runs the docs build command when it is missing.
 
 ## Unclear areas
 
